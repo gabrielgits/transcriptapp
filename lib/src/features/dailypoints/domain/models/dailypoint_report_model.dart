@@ -2,23 +2,20 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
 
 part 'dailypoint_report_model.freezed.dart';
-part 'dailypoint_report_model.g.dart';
 
+/// Daily-point summary, read from `stats/{studentId}`.
 @freezed
 class DailypointReportModel with _$DailypointReportModel {
   const factory DailypointReportModel({
-    required int countAll,
-    required double average,
-    attributes
+    @Default(0) int countAll,
+    @Default(0) double average,
   }) = _DailypointReportModel;
 
-  factory DailypointReportModel.init() {
-    return const DailypointReportModel(
-      countAll: 0,
-      average: 0.0,
-    );
-  }
+  factory DailypointReportModel.init() => const DailypointReportModel();
 
-  factory DailypointReportModel.fromJson(Map<String, Object?> json) =>
-      _$DailypointReportModelFromJson(json);
+  factory DailypointReportModel.fromStats(Map<String, dynamic> stats) =>
+      DailypointReportModel(
+        countAll: (stats['dailypointsCountAll'] as num? ?? 0).toInt(),
+        average: (stats['dailypointsAverage'] as num? ?? 0).toDouble(),
+      );
 }

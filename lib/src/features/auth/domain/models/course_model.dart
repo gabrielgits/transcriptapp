@@ -1,29 +1,26 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
-import 'package:transcriptapp/src/features/auth/domain/models/teacher_model.dart';
 
 part 'course_model.freezed.dart';
 part 'course_model.g.dart';
 
+/// A course (`courses/{id}` or the public `courseCatalog/{id}`).
+///
+/// The teacher is denormalised into [teacherName] / [teacherEmail];
+/// the public catalogue only carries [name] and [room].
 @freezed
-class CourseModelModel with _$CourseModelModel {
-  const factory CourseModelModel({
-    required int id,
-    required String name,
-    required String room,
-    @JsonKey(name: 'user') required TeacherModel teacher,
-  }) = _CourseModelModel;
+class CourseModel with _$CourseModel {
+  const factory CourseModel({
+    @Default('') String id,
+    @Default('') String name,
+    @Default('') String room,
+    @Default('') String teacherId,
+    @Default('') String teacherName,
+    @Default('') String teacherEmail,
+  }) = _CourseModel;
 
-  factory CourseModelModel.init() {
-    return CourseModelModel(
-      id: 0,
-      name: '',
-      room: '',
-      teacher: TeacherModel.init(),
-      
-    );
-  }
+  factory CourseModel.init() => const CourseModel();
 
-  factory CourseModelModel.fromJson(Map<String, Object?> json) =>
-      _$CourseModelModelFromJson(json);
+  factory CourseModel.fromJson(Map<String, Object?> json) =>
+      _$CourseModelFromJson(json);
 }

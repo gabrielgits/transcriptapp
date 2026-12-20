@@ -8,22 +8,21 @@ part of 'question_model.dart';
 
 _$QuestionModelImpl _$$QuestionModelImplFromJson(Map<String, dynamic> json) =>
     _$QuestionModelImpl(
-      id: (json['id'] as num).toInt(),
-      question: json['question'] as String,
-      correctLine: json['correctLine'] as String,
-      answers: (json['answers'] as List<dynamic>)
-          .map((e) => AnswerModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      examId: (json['examId'] as num).toInt(),
-      answerId: (json['answerId'] as num).toInt(),
+      id: json['id'] as String? ?? '',
+      question: json['question'] as String? ?? '',
+      examId: json['examId'] as String? ?? '',
+      order: (json['order'] as num?)?.toInt() ?? 0,
+      answers: (json['answers'] as List<dynamic>?)
+              ?.map((e) => AnswerModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <AnswerModel>[],
     );
 
 Map<String, dynamic> _$$QuestionModelImplToJson(_$QuestionModelImpl instance) =>
     <String, dynamic>{
       'id': instance.id,
       'question': instance.question,
-      'correctLine': instance.correctLine,
-      'answers': instance.answers,
       'examId': instance.examId,
-      'answerId': instance.answerId,
+      'order': instance.order,
+      'answers': instance.answers,
     };

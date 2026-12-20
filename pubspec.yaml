@@ -38,11 +38,14 @@ dependencies:
   go_router: ^14.1.4
 
   #networking and storage:
-  dart_openai: ^5.1.0
-  cloud_firestore: ^5.0.0
+  cloud_firestore: ^7.1.0
   freezed_annotation: ^2.4.1
   shared_preferences: ^2.3.3
-  dio: ^5.7.0
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
+  cloud_functions: ^7.0.1
+  firebase_storage: ^14.0.1
+  json_annotation: ^4.9.0
 
 
 dev_dependencies:
@@ -55,7 +58,7 @@ dev_dependencies:
   riverpod_lint: ^2.3.10
   freezed: ^2.5.2
   json_serializable: ^6.8.0
-  json_annotation: ^4.9.0
+  mocktail: ^1.0.5
   
 
 

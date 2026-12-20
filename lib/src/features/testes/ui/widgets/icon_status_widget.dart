@@ -7,21 +7,13 @@ class IconStatusWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var icon = Icons.timer;
-    var color = Colors.orange;
-    if (status == 'ongoing' || status == 'started') {
-      icon = Icons.timelapse;
-      color = Colors.yellow;
-    } else if (status == 'submitted' || status == 'sended') {
-      icon = Icons.send;
-      color = Colors.blue;
-    } else if (status == 'done' || status == 'finished') {
-      icon = Icons.done_all;
-      color = Colors.green;
-    } else if (status == 'missed' || status == 'absent') {
-      icon = Icons.close;
-      color = Colors.red;
-    }
+    final (icon, color) = switch (status) {
+      'ongoing' || 'started' => (Icons.timelapse, Colors.yellow),
+      'submitted' || 'sended' => (Icons.send, Colors.blue),
+      'done' || 'finished' => (Icons.done_all, Colors.green),
+      'missing' || 'missed' || 'absent' => (Icons.close, Colors.red),
+      _ => (Icons.timer, Colors.orange),
+    };
     return Icon(icon, color: color);
   }
 }

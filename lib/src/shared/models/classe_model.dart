@@ -4,21 +4,16 @@ import 'package:flutter/foundation.dart';
 part 'classe_model.freezed.dart';
 part 'classe_model.g.dart';
 
+/// Denormalised lesson snapshot (`classe{id, summary, courseId}`).
 @freezed
 class ClasseModel with _$ClasseModel {
   const factory ClasseModel({
-    required int id,
-    required String summary,
-    required int courseId
+    @Default('') String id,
+    @Default('') String summary,
+    @Default('') String courseId,
   }) = _ClasseModel;
 
-  factory ClasseModel.init() {
-    return const ClasseModel(
-      id: 0,
-      summary: '',
-      courseId: 0
-    );
-  }
+  factory ClasseModel.init() => const ClasseModel();
 
   factory ClasseModel.fromJson(Map<String, Object?> json) =>
       _$ClasseModelFromJson(json);

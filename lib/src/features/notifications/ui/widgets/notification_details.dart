@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/models/notification_model.dart';
@@ -18,7 +19,7 @@ class NotificationDetails extends StatelessWidget {
           Align(
             alignment: Alignment.bottomRight,
             child: Text(
-              notification.state,
+              tr('status.${notification.state}'),
               style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 12),
             ),
           ),

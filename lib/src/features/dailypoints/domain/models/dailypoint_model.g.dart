@@ -9,12 +9,15 @@ part of 'dailypoint_model.dart';
 _$DailypointModelImpl _$$DailypointModelImplFromJson(
         Map<String, dynamic> json) =>
     _$DailypointModelImpl(
-      id: (json['id'] as num).toInt(),
-      point: (json['point'] as num).toInt(),
-      studentId: (json['studentId'] as num).toInt(),
-      classeId: (json['classeId'] as num).toInt(),
-      classe: ClasseModel.fromJson(json['classe'] as Map<String, dynamic>),
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      id: json['id'] as String? ?? '',
+      point: (json['point'] as num?)?.toInt() ?? 0,
+      studentId: json['studentId'] as String? ?? '',
+      courseId: json['courseId'] as String? ?? '',
+      classeId: json['classeId'] as String? ?? '',
+      classe: json['classe'] == null
+          ? const ClasseModel()
+          : ClasseModel.fromJson(json['classe'] as Map<String, dynamic>),
+      createdAt: const TimestampConverter().fromJson(json['createdAt']),
     );
 
 Map<String, dynamic> _$$DailypointModelImplToJson(
@@ -23,7 +26,8 @@ Map<String, dynamic> _$$DailypointModelImplToJson(
       'id': instance.id,
       'point': instance.point,
       'studentId': instance.studentId,
+      'courseId': instance.courseId,
       'classeId': instance.classeId,
       'classe': instance.classe,
-      'createdAt': instance.createdAt.toIso8601String(),
+      'createdAt': const TimestampConverter().toJson(instance.createdAt),
     };

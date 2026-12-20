@@ -4,25 +4,16 @@ import 'package:flutter/foundation.dart';
 part 'config_model.freezed.dart';
 part 'config_model.g.dart';
 
+/// Local app settings. `id > 0` means the landing screen was already seen.
+/// The session itself is owned by Firebase Auth.
 @freezed
 class ConfigModel with _$ConfigModel {
   const factory ConfigModel({
-    required int id,
-    required String name,
-    required int studentId,
-    required String token,
-    required String language,
+    @Default(0) int id,
+    @Default('') String language,
   }) = _ConfigModel;
 
-  factory ConfigModel.init() {
-    return const ConfigModel(
-      id: 0,
-      name: '',
-      studentId: 0,
-      token: '',
-      language: '',
-    );
-  }
+  factory ConfigModel.init() => const ConfigModel();
 
   factory ConfigModel.fromJson(Map<String, Object?> json) =>
       _$ConfigModelFromJson(json);

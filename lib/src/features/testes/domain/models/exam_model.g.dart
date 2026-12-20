@@ -8,11 +8,16 @@ part of 'exam_model.dart';
 
 _$ExamModelImpl _$$ExamModelImplFromJson(Map<String, dynamic> json) =>
     _$ExamModelImpl(
-      id: (json['id'] as num).toInt(),
-      name: json['name'] as String,
-      status: json['status'] as String,
-      classe: ClasseModel.fromJson(json['classe'] as Map<String, dynamic>),
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      status: json['status'] as String? ?? 'pending',
+      time: (json['time'] as num?)?.toInt() ?? 30,
+      courseId: json['courseId'] as String? ?? '',
+      classeId: json['classeId'] as String? ?? '',
+      classe: json['classe'] == null
+          ? const ClasseModel()
+          : ClasseModel.fromJson(json['classe'] as Map<String, dynamic>),
+      createdAt: const TimestampConverter().fromJson(json['createdAt']),
     );
 
 Map<String, dynamic> _$$ExamModelImplToJson(_$ExamModelImpl instance) =>
@@ -20,6 +25,9 @@ Map<String, dynamic> _$$ExamModelImplToJson(_$ExamModelImpl instance) =>
       'id': instance.id,
       'name': instance.name,
       'status': instance.status,
+      'time': instance.time,
+      'courseId': instance.courseId,
+      'classeId': instance.classeId,
       'classe': instance.classe,
-      'createdAt': instance.createdAt.toIso8601String(),
+      'createdAt': const TimestampConverter().toJson(instance.createdAt),
     };

@@ -20,18 +20,16 @@ StudentAnswerModel _$StudentAnswerModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$StudentAnswerModel {
-  int get id => throw _privateConstructorUsedError;
-  int get studentId => throw _privateConstructorUsedError;
-  QuestionModel get question => throw _privateConstructorUsedError;
-  AnswerModel get answer => throw _privateConstructorUsedError;
-  int get testeId => throw _privateConstructorUsedError;
+  String get id => throw _privateConstructorUsedError;
+  String get studentId => throw _privateConstructorUsedError;
+  String get testeId => throw _privateConstructorUsedError;
+  String get answerId => throw _privateConstructorUsedError;
+  bool get correct => throw _privateConstructorUsedError;
+  AnsweredQuestionModel get question => throw _privateConstructorUsedError;
+  AnswerModel? get answer => throw _privateConstructorUsedError;
 
-  /// Serializes this StudentAnswerModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of StudentAnswerModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $StudentAnswerModelCopyWith<StudentAnswerModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -43,14 +41,16 @@ abstract class $StudentAnswerModelCopyWith<$Res> {
       _$StudentAnswerModelCopyWithImpl<$Res, StudentAnswerModel>;
   @useResult
   $Res call(
-      {int id,
-      int studentId,
-      QuestionModel question,
-      AnswerModel answer,
-      int testeId});
+      {String id,
+      String studentId,
+      String testeId,
+      String answerId,
+      bool correct,
+      AnsweredQuestionModel question,
+      AnswerModel? answer});
 
-  $QuestionModelCopyWith<$Res> get question;
-  $AnswerModelCopyWith<$Res> get answer;
+  $AnsweredQuestionModelCopyWith<$Res> get question;
+  $AnswerModelCopyWith<$Res>? get answer;
 }
 
 /// @nodoc
@@ -63,57 +63,65 @@ class _$StudentAnswerModelCopyWithImpl<$Res, $Val extends StudentAnswerModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of StudentAnswerModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
     Object? studentId = null,
-    Object? question = null,
-    Object? answer = null,
     Object? testeId = null,
+    Object? answerId = null,
+    Object? correct = null,
+    Object? question = null,
+    Object? answer = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       studentId: null == studentId
           ? _value.studentId
           : studentId // ignore: cast_nullable_to_non_nullable
-              as int,
-      question: null == question
-          ? _value.question
-          : question // ignore: cast_nullable_to_non_nullable
-              as QuestionModel,
-      answer: null == answer
-          ? _value.answer
-          : answer // ignore: cast_nullable_to_non_nullable
-              as AnswerModel,
+              as String,
       testeId: null == testeId
           ? _value.testeId
           : testeId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
+      answerId: null == answerId
+          ? _value.answerId
+          : answerId // ignore: cast_nullable_to_non_nullable
+              as String,
+      correct: null == correct
+          ? _value.correct
+          : correct // ignore: cast_nullable_to_non_nullable
+              as bool,
+      question: null == question
+          ? _value.question
+          : question // ignore: cast_nullable_to_non_nullable
+              as AnsweredQuestionModel,
+      answer: freezed == answer
+          ? _value.answer
+          : answer // ignore: cast_nullable_to_non_nullable
+              as AnswerModel?,
     ) as $Val);
   }
 
-  /// Create a copy of StudentAnswerModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  $QuestionModelCopyWith<$Res> get question {
-    return $QuestionModelCopyWith<$Res>(_value.question, (value) {
+  $AnsweredQuestionModelCopyWith<$Res> get question {
+    return $AnsweredQuestionModelCopyWith<$Res>(_value.question, (value) {
       return _then(_value.copyWith(question: value) as $Val);
     });
   }
 
-  /// Create a copy of StudentAnswerModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  $AnswerModelCopyWith<$Res> get answer {
-    return $AnswerModelCopyWith<$Res>(_value.answer, (value) {
+  $AnswerModelCopyWith<$Res>? get answer {
+    if (_value.answer == null) {
+      return null;
+    }
+
+    return $AnswerModelCopyWith<$Res>(_value.answer!, (value) {
       return _then(_value.copyWith(answer: value) as $Val);
     });
   }
@@ -128,16 +136,18 @@ abstract class _$$StudentAnswerModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {int id,
-      int studentId,
-      QuestionModel question,
-      AnswerModel answer,
-      int testeId});
+      {String id,
+      String studentId,
+      String testeId,
+      String answerId,
+      bool correct,
+      AnsweredQuestionModel question,
+      AnswerModel? answer});
 
   @override
-  $QuestionModelCopyWith<$Res> get question;
+  $AnsweredQuestionModelCopyWith<$Res> get question;
   @override
-  $AnswerModelCopyWith<$Res> get answer;
+  $AnswerModelCopyWith<$Res>? get answer;
 }
 
 /// @nodoc
@@ -148,71 +158,91 @@ class __$$StudentAnswerModelImplCopyWithImpl<$Res>
       $Res Function(_$StudentAnswerModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of StudentAnswerModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
     Object? studentId = null,
-    Object? question = null,
-    Object? answer = null,
     Object? testeId = null,
+    Object? answerId = null,
+    Object? correct = null,
+    Object? question = null,
+    Object? answer = freezed,
   }) {
     return _then(_$StudentAnswerModelImpl(
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       studentId: null == studentId
           ? _value.studentId
           : studentId // ignore: cast_nullable_to_non_nullable
-              as int,
-      question: null == question
-          ? _value.question
-          : question // ignore: cast_nullable_to_non_nullable
-              as QuestionModel,
-      answer: null == answer
-          ? _value.answer
-          : answer // ignore: cast_nullable_to_non_nullable
-              as AnswerModel,
+              as String,
       testeId: null == testeId
           ? _value.testeId
           : testeId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
+      answerId: null == answerId
+          ? _value.answerId
+          : answerId // ignore: cast_nullable_to_non_nullable
+              as String,
+      correct: null == correct
+          ? _value.correct
+          : correct // ignore: cast_nullable_to_non_nullable
+              as bool,
+      question: null == question
+          ? _value.question
+          : question // ignore: cast_nullable_to_non_nullable
+              as AnsweredQuestionModel,
+      answer: freezed == answer
+          ? _value.answer
+          : answer // ignore: cast_nullable_to_non_nullable
+              as AnswerModel?,
     ));
   }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$StudentAnswerModelImpl
-    with DiagnosticableTreeMixin
-    implements _StudentAnswerModel {
+class _$StudentAnswerModelImpl extends _StudentAnswerModel
+    with DiagnosticableTreeMixin {
   const _$StudentAnswerModelImpl(
-      {required this.id,
-      required this.studentId,
-      required this.question,
-      required this.answer,
-      required this.testeId});
+      {this.id = '',
+      this.studentId = '',
+      this.testeId = '',
+      this.answerId = '',
+      this.correct = false,
+      this.question = const AnsweredQuestionModel(),
+      this.answer})
+      : super._();
 
   factory _$StudentAnswerModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$StudentAnswerModelImplFromJson(json);
 
   @override
-  final int id;
+  @JsonKey()
+  final String id;
   @override
-  final int studentId;
+  @JsonKey()
+  final String studentId;
   @override
-  final QuestionModel question;
+  @JsonKey()
+  final String testeId;
   @override
-  final AnswerModel answer;
+  @JsonKey()
+  final String answerId;
   @override
-  final int testeId;
+  @JsonKey()
+  final bool correct;
+  @override
+  @JsonKey()
+  final AnsweredQuestionModel question;
+  @override
+  final AnswerModel? answer;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'StudentAnswerModel(id: $id, studentId: $studentId, question: $question, answer: $answer, testeId: $testeId)';
+    return 'StudentAnswerModel(id: $id, studentId: $studentId, testeId: $testeId, answerId: $answerId, correct: $correct, question: $question, answer: $answer)';
   }
 
   @override
@@ -222,9 +252,11 @@ class _$StudentAnswerModelImpl
       ..add(DiagnosticsProperty('type', 'StudentAnswerModel'))
       ..add(DiagnosticsProperty('id', id))
       ..add(DiagnosticsProperty('studentId', studentId))
+      ..add(DiagnosticsProperty('testeId', testeId))
+      ..add(DiagnosticsProperty('answerId', answerId))
+      ..add(DiagnosticsProperty('correct', correct))
       ..add(DiagnosticsProperty('question', question))
-      ..add(DiagnosticsProperty('answer', answer))
-      ..add(DiagnosticsProperty('testeId', testeId));
+      ..add(DiagnosticsProperty('answer', answer));
   }
 
   @override
@@ -235,20 +267,21 @@ class _$StudentAnswerModelImpl
             (identical(other.id, id) || other.id == id) &&
             (identical(other.studentId, studentId) ||
                 other.studentId == studentId) &&
+            (identical(other.testeId, testeId) || other.testeId == testeId) &&
+            (identical(other.answerId, answerId) ||
+                other.answerId == answerId) &&
+            (identical(other.correct, correct) || other.correct == correct) &&
             (identical(other.question, question) ||
                 other.question == question) &&
-            (identical(other.answer, answer) || other.answer == answer) &&
-            (identical(other.testeId, testeId) || other.testeId == testeId));
+            (identical(other.answer, answer) || other.answer == answer));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, studentId, question, answer, testeId);
+  int get hashCode => Object.hash(
+      runtimeType, id, studentId, testeId, answerId, correct, question, answer);
 
-  /// Create a copy of StudentAnswerModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$StudentAnswerModelImplCopyWith<_$StudentAnswerModelImpl> get copyWith =>
@@ -263,32 +296,36 @@ class _$StudentAnswerModelImpl
   }
 }
 
-abstract class _StudentAnswerModel implements StudentAnswerModel {
+abstract class _StudentAnswerModel extends StudentAnswerModel {
   const factory _StudentAnswerModel(
-      {required final int id,
-      required final int studentId,
-      required final QuestionModel question,
-      required final AnswerModel answer,
-      required final int testeId}) = _$StudentAnswerModelImpl;
+      {final String id,
+      final String studentId,
+      final String testeId,
+      final String answerId,
+      final bool correct,
+      final AnsweredQuestionModel question,
+      final AnswerModel? answer}) = _$StudentAnswerModelImpl;
+  const _StudentAnswerModel._() : super._();
 
   factory _StudentAnswerModel.fromJson(Map<String, dynamic> json) =
       _$StudentAnswerModelImpl.fromJson;
 
   @override
-  int get id;
+  String get id;
   @override
-  int get studentId;
+  String get studentId;
   @override
-  QuestionModel get question;
+  String get testeId;
   @override
-  AnswerModel get answer;
+  String get answerId;
   @override
-  int get testeId;
-
-  /// Create a copy of StudentAnswerModel
-  /// with the given fields replaced by the non-null parameter values.
+  bool get correct;
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  AnsweredQuestionModel get question;
+  @override
+  AnswerModel? get answer;
+  @override
+  @JsonKey(ignore: true)
   _$$StudentAnswerModelImplCopyWith<_$StudentAnswerModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

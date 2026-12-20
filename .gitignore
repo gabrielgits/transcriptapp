@@ -44,3 +44,12 @@ app.*.map.json
 
 # FVM Version Cache
 .fvm/
+# Firebase
+.firebase/
+*-debug.log
+functions/node_modules/
+functions/lib/
+# Service account keys (scripts use GOOGLE_APPLICATION_CREDENTIALS)
+key.json
+*adminsdk*.json
+*-debug.log

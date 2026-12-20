@@ -25,12 +25,8 @@ mixin _$StudentScoreModel {
   double get dailypointsAverageFinal => throw _privateConstructorUsedError;
   double get finalAverage => throw _privateConstructorUsedError;
 
-  /// Serializes this StudentScoreModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of StudentScoreModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $StudentScoreModelCopyWith<StudentScoreModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -58,8 +54,6 @@ class _$StudentScoreModelCopyWithImpl<$Res, $Val extends StudentScoreModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of StudentScoreModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -112,8 +106,6 @@ class __$$StudentScoreModelImplCopyWithImpl<$Res>
       $Res Function(_$StudentScoreModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of StudentScoreModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -149,21 +141,25 @@ class _$StudentScoreModelImpl
     with DiagnosticableTreeMixin
     implements _StudentScoreModel {
   const _$StudentScoreModelImpl(
-      {required this.testesAverage,
-      required this.attendancesPercent,
-      required this.dailypointsAverageFinal,
-      required this.finalAverage});
+      {this.testesAverage = 0,
+      this.attendancesPercent = 0,
+      this.dailypointsAverageFinal = 0,
+      this.finalAverage = 0});
 
   factory _$StudentScoreModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$StudentScoreModelImplFromJson(json);
 
   @override
+  @JsonKey()
   final double testesAverage;
   @override
+  @JsonKey()
   final double attendancesPercent;
   @override
+  @JsonKey()
   final double dailypointsAverageFinal;
   @override
+  @JsonKey()
   final double finalAverage;
 
   @override
@@ -199,14 +195,12 @@ class _$StudentScoreModelImpl
                 other.finalAverage == finalAverage));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, testesAverage,
       attendancesPercent, dailypointsAverageFinal, finalAverage);
 
-  /// Create a copy of StudentScoreModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$StudentScoreModelImplCopyWith<_$StudentScoreModelImpl> get copyWith =>
@@ -223,10 +217,10 @@ class _$StudentScoreModelImpl
 
 abstract class _StudentScoreModel implements StudentScoreModel {
   const factory _StudentScoreModel(
-      {required final double testesAverage,
-      required final double attendancesPercent,
-      required final double dailypointsAverageFinal,
-      required final double finalAverage}) = _$StudentScoreModelImpl;
+      {final double testesAverage,
+      final double attendancesPercent,
+      final double dailypointsAverageFinal,
+      final double finalAverage}) = _$StudentScoreModelImpl;
 
   factory _StudentScoreModel.fromJson(Map<String, dynamic> json) =
       _$StudentScoreModelImpl.fromJson;
@@ -239,11 +233,8 @@ abstract class _StudentScoreModel implements StudentScoreModel {
   double get dailypointsAverageFinal;
   @override
   double get finalAverage;
-
-  /// Create a copy of StudentScoreModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$StudentScoreModelImplCopyWith<_$StudentScoreModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

@@ -20,18 +20,20 @@ ExamModel _$ExamModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$ExamModel {
-  int get id => throw _privateConstructorUsedError;
+  String get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   String get status => throw _privateConstructorUsedError;
+
+  /// Duration in minutes.
+  int get time => throw _privateConstructorUsedError;
+  String get courseId => throw _privateConstructorUsedError;
+  String get classeId => throw _privateConstructorUsedError;
   ClasseModel get classe => throw _privateConstructorUsedError;
+  @TimestampConverter()
   DateTime get createdAt => throw _privateConstructorUsedError;
 
-  /// Serializes this ExamModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ExamModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ExamModelCopyWith<ExamModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -42,11 +44,14 @@ abstract class $ExamModelCopyWith<$Res> {
       _$ExamModelCopyWithImpl<$Res, ExamModel>;
   @useResult
   $Res call(
-      {int id,
+      {String id,
       String name,
       String status,
+      int time,
+      String courseId,
+      String classeId,
       ClasseModel classe,
-      DateTime createdAt});
+      @TimestampConverter() DateTime createdAt});
 
   $ClasseModelCopyWith<$Res> get classe;
 }
@@ -61,14 +66,15 @@ class _$ExamModelCopyWithImpl<$Res, $Val extends ExamModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ExamModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
     Object? name = null,
     Object? status = null,
+    Object? time = null,
+    Object? courseId = null,
+    Object? classeId = null,
     Object? classe = null,
     Object? createdAt = null,
   }) {
@@ -76,7 +82,7 @@ class _$ExamModelCopyWithImpl<$Res, $Val extends ExamModel>
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -84,6 +90,18 @@ class _$ExamModelCopyWithImpl<$Res, $Val extends ExamModel>
       status: null == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
+              as String,
+      time: null == time
+          ? _value.time
+          : time // ignore: cast_nullable_to_non_nullable
+              as int,
+      courseId: null == courseId
+          ? _value.courseId
+          : courseId // ignore: cast_nullable_to_non_nullable
+              as String,
+      classeId: null == classeId
+          ? _value.classeId
+          : classeId // ignore: cast_nullable_to_non_nullable
               as String,
       classe: null == classe
           ? _value.classe
@@ -96,8 +114,6 @@ class _$ExamModelCopyWithImpl<$Res, $Val extends ExamModel>
     ) as $Val);
   }
 
-  /// Create a copy of ExamModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ClasseModelCopyWith<$Res> get classe {
@@ -116,11 +132,14 @@ abstract class _$$ExamModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {int id,
+      {String id,
       String name,
       String status,
+      int time,
+      String courseId,
+      String classeId,
       ClasseModel classe,
-      DateTime createdAt});
+      @TimestampConverter() DateTime createdAt});
 
   @override
   $ClasseModelCopyWith<$Res> get classe;
@@ -134,14 +153,15 @@ class __$$ExamModelImplCopyWithImpl<$Res>
       _$ExamModelImpl _value, $Res Function(_$ExamModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ExamModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
     Object? name = null,
     Object? status = null,
+    Object? time = null,
+    Object? courseId = null,
+    Object? classeId = null,
     Object? classe = null,
     Object? createdAt = null,
   }) {
@@ -149,7 +169,7 @@ class __$$ExamModelImplCopyWithImpl<$Res>
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -157,6 +177,18 @@ class __$$ExamModelImplCopyWithImpl<$Res>
       status: null == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
+              as String,
+      time: null == time
+          ? _value.time
+          : time // ignore: cast_nullable_to_non_nullable
+              as int,
+      courseId: null == courseId
+          ? _value.courseId
+          : courseId // ignore: cast_nullable_to_non_nullable
+              as String,
+      classeId: null == classeId
+          ? _value.classeId
+          : classeId // ignore: cast_nullable_to_non_nullable
               as String,
       classe: null == classe
           ? _value.classe
@@ -172,31 +204,51 @@ class __$$ExamModelImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$ExamModelImpl with DiagnosticableTreeMixin implements _ExamModel {
+class _$ExamModelImpl extends _ExamModel with DiagnosticableTreeMixin {
   const _$ExamModelImpl(
-      {required this.id,
-      required this.name,
-      required this.status,
-      required this.classe,
-      required this.createdAt});
+      {this.id = '',
+      this.name = '',
+      this.status = 'pending',
+      this.time = 30,
+      this.courseId = '',
+      this.classeId = '',
+      this.classe = const ClasseModel(),
+      @TimestampConverter() required this.createdAt})
+      : super._();
 
   factory _$ExamModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$ExamModelImplFromJson(json);
 
   @override
-  final int id;
+  @JsonKey()
+  final String id;
   @override
+  @JsonKey()
   final String name;
   @override
+  @JsonKey()
   final String status;
+
+  /// Duration in minutes.
   @override
+  @JsonKey()
+  final int time;
+  @override
+  @JsonKey()
+  final String courseId;
+  @override
+  @JsonKey()
+  final String classeId;
+  @override
+  @JsonKey()
   final ClasseModel classe;
   @override
+  @TimestampConverter()
   final DateTime createdAt;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'ExamModel(id: $id, name: $name, status: $status, classe: $classe, createdAt: $createdAt)';
+    return 'ExamModel(id: $id, name: $name, status: $status, time: $time, courseId: $courseId, classeId: $classeId, classe: $classe, createdAt: $createdAt)';
   }
 
   @override
@@ -207,6 +259,9 @@ class _$ExamModelImpl with DiagnosticableTreeMixin implements _ExamModel {
       ..add(DiagnosticsProperty('id', id))
       ..add(DiagnosticsProperty('name', name))
       ..add(DiagnosticsProperty('status', status))
+      ..add(DiagnosticsProperty('time', time))
+      ..add(DiagnosticsProperty('courseId', courseId))
+      ..add(DiagnosticsProperty('classeId', classeId))
       ..add(DiagnosticsProperty('classe', classe))
       ..add(DiagnosticsProperty('createdAt', createdAt));
   }
@@ -219,19 +274,22 @@ class _$ExamModelImpl with DiagnosticableTreeMixin implements _ExamModel {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.status, status) || other.status == status) &&
+            (identical(other.time, time) || other.time == time) &&
+            (identical(other.courseId, courseId) ||
+                other.courseId == courseId) &&
+            (identical(other.classeId, classeId) ||
+                other.classeId == classeId) &&
             (identical(other.classe, classe) || other.classe == classe) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, name, status, classe, createdAt);
+  int get hashCode => Object.hash(runtimeType, id, name, status, time, courseId,
+      classeId, classe, createdAt);
 
-  /// Create a copy of ExamModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ExamModelImplCopyWith<_$ExamModelImpl> get copyWith =>
@@ -245,32 +303,43 @@ class _$ExamModelImpl with DiagnosticableTreeMixin implements _ExamModel {
   }
 }
 
-abstract class _ExamModel implements ExamModel {
+abstract class _ExamModel extends ExamModel {
   const factory _ExamModel(
-      {required final int id,
-      required final String name,
-      required final String status,
-      required final ClasseModel classe,
-      required final DateTime createdAt}) = _$ExamModelImpl;
+          {final String id,
+          final String name,
+          final String status,
+          final int time,
+          final String courseId,
+          final String classeId,
+          final ClasseModel classe,
+          @TimestampConverter() required final DateTime createdAt}) =
+      _$ExamModelImpl;
+  const _ExamModel._() : super._();
 
   factory _ExamModel.fromJson(Map<String, dynamic> json) =
       _$ExamModelImpl.fromJson;
 
   @override
-  int get id;
+  String get id;
   @override
   String get name;
   @override
   String get status;
   @override
+
+  /// Duration in minutes.
+  int get time;
+  @override
+  String get courseId;
+  @override
+  String get classeId;
+  @override
   ClasseModel get classe;
   @override
+  @TimestampConverter()
   DateTime get createdAt;
-
-  /// Create a copy of ExamModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ExamModelImplCopyWith<_$ExamModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

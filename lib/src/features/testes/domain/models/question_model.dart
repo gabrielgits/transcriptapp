@@ -6,27 +6,19 @@ import 'answer_model.dart';
 part 'question_model.freezed.dart';
 part 'question_model.g.dart';
 
+/// A question as handed to the student by the `startTest` function.
+/// It intentionally carries no answer key.
 @freezed
 class QuestionModel with _$QuestionModel {
   const factory QuestionModel({
-    required int id,
-    required String question,
-    required String correctLine,
-    required List<AnswerModel> answers,
-    required int examId,
-    required int answerId,
+    @Default('') String id,
+    @Default('') String question,
+    @Default('') String examId,
+    @Default(0) int order,
+    @Default(<AnswerModel>[]) List<AnswerModel> answers,
   }) = _QuestionModel;
 
-  factory QuestionModel.init() {
-    return const QuestionModel(
-      id: 0,
-      question: '',
-      correctLine: '',
-      answers: [],
-      examId: 0,
-      answerId: 0,
-    );
-  }
+  factory QuestionModel.init() => const QuestionModel();
 
   factory QuestionModel.fromJson(Map<String, Object?> json) =>
       _$QuestionModelFromJson(json);

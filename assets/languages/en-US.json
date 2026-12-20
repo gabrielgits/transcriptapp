@@ -28,7 +28,7 @@
   "login": {
     "title": "Login",
     "subtitle": "Login to your account",
-    "phone": "Phone",
+    "phone": "Phone or e-mail",
     "password": "Password",
     "forgotPassword": "Forgot Password?",
     "btnLogin": "Login",
@@ -37,15 +37,18 @@
     "facebbok": "Signin with Facebook",
     "or": "don't have an account",
     "failed": "Login failed. Please try again.",
-    "changePassword": "Change Password"
+    "changePassword": "Change Password",
+    "phoneHint": "Ex: 923123456",
+    "forgotPasswordInfo": "Please ask your teacher to reset your password."
   },
   "profile": {
     "title": "My Profile",
     "countPresent": "Presents",
     "countAbsent": "Absents",
     "countAll": "Classes",
-    "teacher" : "Teacher",
-    "changePassword": "Change Password"
+    "teacher": "Teacher",
+    "changePassword": "Change Password",
+    "edit": "Edit Profile"
   },
   "changePwd": {
     "title": "Change Password",
@@ -104,7 +107,10 @@
     "active": "Active",
     "inactive": "Inactive",
     "absent": "Absent",
-    "present": "Present"
+    "present": "Present",
+    "missing": "Missing",
+    "new": "New",
+    "read": "Read"
   },
   "student": {
     "testesAverage": "Exams Average",
@@ -123,7 +129,16 @@
     "startExam": "Do you want to start now?",
     "yes": "Yes",
     "no": "No",
-    "warning": "If you start the test, you will not be able to go back."
+    "warning": "Once started, you will have {minutes} minutes and cannot go back.",
+    "duration": "Duration",
+    "minutes": "{minutes} min",
+    "notOpenYet": "This test is not open yet. Wait for your teacher to start the exam.",
+    "review": "Correction",
+    "correctionLater": "The correction will be available when the exam closes.",
+    "noAnswers": "No answers were submitted.",
+    "noAnswer": "No answer",
+    "yourAnswer": "Your answer",
+    "correctAnswer": "Correct answer"
   },
   "testePlay": {
     "title": "Teste Play",
@@ -134,10 +149,283 @@
     "yes": "Yes",
     "no": "No",
     "warning": "Do you want to finish the test and send the answers?",
-    "success": "Answers sent successfully"
+    "success": "Answers sent successfully. Score: {score}",
+    "notAvailable": "This test is not available. The exam may not be open yet or it is already closed.",
+    "timeOver": "The time for this test is over.",
+    "expired": "Time is over: the test was closed as missing.",
+    "noQuestions": "This test has no questions.",
+    "timeLeft": "Time left"
   },
   "noDataScreen": {
     "search": "There is no data to show",
     "goHome": "Go To Home"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "fillAll": "Please fill in all fields.",
+    "invalidCredentials": "Wrong phone/e-mail or password.",
+    "invalidPhone": "Invalid phone number (6 to 16 digits).",
+    "alreadyRegistered": "This phone number is already registered.",
+    "weakPassword": "The password must have at least 6 characters.",
+    "tooManyRequests": "Too many attempts. Please wait a moment and try again.",
+    "network": "No connection. Check your internet and try again.",
+    "permissionDenied": "You don't have permission to do this.",
+    "recentLogin": "For security, please sign in again and retry.",
+    "userDisabled": "This account has been disabled.",
+    "profileNotFound": "Your account profile was not found. Please contact your teacher.",
+    "unauthenticated": "Please sign in again.",
+    "notFound": "Not found.",
+    "invalidImage": "Only JPEG, PNG or WebP images are allowed.",
+    "imageTooLarge": "The image must be smaller than 2 MB."
+  },
+  "signup": {
+    "title": "Sign Up",
+    "subtitle": "Create your student account",
+    "name": "Full name",
+    "phone": "Phone",
+    "course": "Course",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "btnSignUp": "Sign Up",
+    "or": "already have an account",
+    "btnLogin": "Login",
+    "selectCourse": "Please select your course.",
+    "notMatch": "Password and Confirm Password don't match",
+    "noCourses": "There are no courses available yet.",
+    "success": "Account created successfully"
+  },
+  "editProfile": {
+    "title": "Edit Profile",
+    "name": "Full name",
+    "save": "Save",
+    "saved": "Profile updated",
+    "photoUpdated": "Photo updated",
+    "invalidName": "The name must have between 1 and 64 characters."
+  },
+  "admin": {
+    "title": "Administration",
+    "welcome": "Welcome, {name}",
+    "placeholder": "The administration area is coming soon.",
+    "nav": {
+      "dashboard": "Dashboard",
+      "courses": "Courses",
+      "staff": "Teachers & admins",
+      "students": "Students",
+      "lessons": "Lessons",
+      "exams": "Exams",
+      "notifications": "Notifications"
+    },
+    "roles": {
+      "student": "Student",
+      "teacher": "Teacher",
+      "admin": "Administrator"
+    },
+    "status": {
+      "pending": "Published",
+      "ongoing": "Open",
+      "finished": "Closed",
+      "missing": "Missing"
+    },
+    "common": {
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "save": "Save",
+      "saveAll": "Save all",
+      "create": "Create",
+      "edit": "Edit",
+      "delete": "Delete",
+      "change": "Change",
+      "retry": "Try again",
+      "refresh": "Refresh",
+      "back": "Back",
+      "actions": "Actions",
+      "search": "Search…",
+      "noMatches": "No results match your search.",
+      "noRecords": "No records yet.",
+      "saved": "Changes saved.",
+      "deleted": "Deleted."
+    },
+    "validation": {
+      "required": "Required field.",
+      "email": "Enter a valid e-mail address.",
+      "passwordMin": "The password must have at least 6 characters.",
+      "passwordMismatch": "The passwords do not match.",
+      "time": "Enter a duration between 1 and 600 minutes.",
+      "point": "0 to 20"
+    },
+    "errors": {
+      "examLocked": "Questions can no longer be changed: the exam is open or closed.",
+      "invalidTransition": "This status change is not allowed. Refresh and try again.",
+      "alreadyExists": "This e-mail or phone number is already registered.",
+      "invalidData": "Some data is invalid. Check the form and try again.",
+      "notAllowedNow": "This action is not allowed right now."
+    },
+    "dashboard": {
+      "students": "Students",
+      "openExams": "Published / open exams",
+      "averageFinal": "Average final score",
+      "latestResults": "Latest results",
+      "noResults": "No submitted tests yet."
+    },
+    "courses": {
+      "course": "Course",
+      "create": "New course",
+      "edit": "Edit course",
+      "delete": "Delete course",
+      "deleteConfirm": "Delete the course \"{name}\"? Its students, lessons and exams are not deleted, but will no longer belong to an existing course.",
+      "name": "Name",
+      "room": "Room",
+      "roomValue": "Room {room}",
+      "teacher": "Teacher",
+      "noTeacher": "No teacher assigned",
+      "noCourses": "There are no courses to show."
+    },
+    "accounts": {
+      "name": "Full name",
+      "email": "E-mail",
+      "phone": "Phone",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "created": "Account created.",
+      "resetPassword": "Reset password",
+      "resetPasswordFor": "Set a new password for {name}. They will be signed out of every device.",
+      "passwordReset": "Password changed.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "activateConfirm": "Activate the account of {name}?",
+      "deactivateConfirm": "Deactivate the account of {name}? They will lose access until reactivated.",
+      "delete": "Delete account",
+      "deleteConfirm": "Permanently delete the account of {name}? This cannot be undone."
+    },
+    "staff": {
+      "create": "New teacher / admin",
+      "empty": "There are no teachers or administrators."
+    },
+    "students": {
+      "create": "New student",
+      "empty": "This course has no students yet.",
+      "phoneHelper": "The student signs in with this phone number.",
+      "tests": "Tests ({n})",
+      "attendances": "Attendance ({n})",
+      "dailypoints": "Daily points ({n})"
+    },
+    "stats": {
+      "none": "No statistics yet.",
+      "finalAverage": "Final score",
+      "testesAverage": "Tests average",
+      "attendances": "Attendance",
+      "dailypointsAverage": "Daily points average",
+      "dailypointsBonus": "Daily points bonus"
+    },
+    "lessons": {
+      "create": "New lesson",
+      "edit": "Edit lesson",
+      "delete": "Delete lesson",
+      "deleteConfirm": "Delete the lesson \"{name}\" with its attendance and daily points? Exams linked to it keep a copy of its summary.",
+      "summary": "Summary",
+      "date": "Date",
+      "empty": "This course has no lessons yet."
+    },
+    "attendance": {
+      "title": "Attendance",
+      "present": "Present",
+      "absent": "Absent",
+      "pending": "Pending",
+      "allPresent": "All present",
+      "allAbsent": "All absent",
+      "summary": "{present} of {total} present",
+      "saved": "Attendance saved."
+    },
+    "dailypoints": {
+      "title": "Daily points",
+      "summary": "{graded} of {total} graded (empty = not graded)",
+      "saved": "Daily points saved."
+    },
+    "exams": {
+      "create": "New exam",
+      "edit": "Edit exam",
+      "delete": "Delete exam",
+      "deleteConfirm": "Delete the exam \"{name}\" with its questions and all student tests? This cannot be undone.",
+      "name": "Name",
+      "lesson": "Lesson",
+      "time": "Duration",
+      "minutes": "{n} min",
+      "excludeFromAverage": "Exclude from the average",
+      "excludeFromAverageHint": "Scores of this exam do not count towards the final score.",
+      "excluded": "Not counted in the average",
+      "needLesson": "Create a lesson for this course first.",
+      "publish": "Publish",
+      "publishHint": "Publishing lists the exam to every student of the course. They can only start it after you open it.",
+      "created": "Exam published.",
+      "empty": "This course has no exams yet.",
+      "allStatuses": "All statuses",
+      "open": "Open exam",
+      "close": "Close exam",
+      "openConfirm": "Open the exam? Students can start it right away and the questions can no longer be changed.",
+      "openNoQuestions": "This exam has no questions. Open it anyway? Questions can no longer be added afterwards.",
+      "closeConfirm": "Close the exam? Tests that were not submitted become \"missing\" with score 0, and students can see the corrections. This cannot be undone.",
+      "statusChanged": "Exam status updated.",
+      "statusHint": {
+        "pending": "Published: students see it but cannot start it yet. Questions can be edited.",
+        "ongoing": "Open: students can start and submit it. Questions are locked.",
+        "finished": "Closed: corrections are visible to students."
+      }
+    },
+    "questions": {
+      "title": "Questions",
+      "create": "New question",
+      "edit": "Edit question",
+      "delete": "Delete question",
+      "deleteConfirm": "Delete this question?",
+      "question": "Question",
+      "order": "Order",
+      "option": "Option {line}",
+      "optionsHint": "2 to 6 options. Select the correct one.",
+      "addOption": "Add option",
+      "removeOption": "Remove option",
+      "empty": "No questions yet.",
+      "reorderHint": "Drag the handles to reorder.",
+      "locked": "The exam is open or closed: questions are read-only.",
+      "errors": {
+        "emptyQuestion": "Write the question.",
+        "tooFewOptions": "Add at least 2 options.",
+        "tooManyOptions": "Use at most 6 options.",
+        "emptyOption": "Fill in every option.",
+        "noCorrectAnswer": "Select the correct option."
+      }
+    },
+    "results": {
+      "title": "Results",
+      "empty": "No tests yet.",
+      "summary": "{submitted} of {total} submitted · average {average}",
+      "correctOf": "{correct}/{total} correct",
+      "scoreValue": "Score {score}",
+      "noAnswers": "No answers were submitted.",
+      "correctAnswer": "Correct answer",
+      "chosen": "Chosen"
+    },
+    "notifications": {
+      "create": "Send notification",
+      "recipient": "Recipient",
+      "allStudents": "All students ({n})",
+      "titleField": "Title",
+      "text": "Message",
+      "send": "Send",
+      "sent": "Notification sent.",
+      "empty": "No notifications sent to this course.",
+      "delete": "Delete notification",
+      "deleteConfirm": "Delete this notification? The student will no longer see it."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "error": "Error loading notifications",
+    "empty": "You have no notifications",
+    "newTest": "New test available"
   }
 }
