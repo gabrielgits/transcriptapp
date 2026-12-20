@@ -20,17 +20,13 @@ AnswerModel _$AnswerModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$AnswerModel {
-  int get id => throw _privateConstructorUsedError;
+  String get id => throw _privateConstructorUsedError;
   String get line => throw _privateConstructorUsedError;
   String get answer => throw _privateConstructorUsedError;
-  int get questionId => throw _privateConstructorUsedError;
+  String get questionId => throw _privateConstructorUsedError;
 
-  /// Serializes this AnswerModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AnswerModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AnswerModelCopyWith<AnswerModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -41,7 +37,7 @@ abstract class $AnswerModelCopyWith<$Res> {
           AnswerModel value, $Res Function(AnswerModel) then) =
       _$AnswerModelCopyWithImpl<$Res, AnswerModel>;
   @useResult
-  $Res call({int id, String line, String answer, int questionId});
+  $Res call({String id, String line, String answer, String questionId});
 }
 
 /// @nodoc
@@ -54,8 +50,6 @@ class _$AnswerModelCopyWithImpl<$Res, $Val extends AnswerModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AnswerModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -68,7 +62,7 @@ class _$AnswerModelCopyWithImpl<$Res, $Val extends AnswerModel>
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       line: null == line
           ? _value.line
           : line // ignore: cast_nullable_to_non_nullable
@@ -80,7 +74,7 @@ class _$AnswerModelCopyWithImpl<$Res, $Val extends AnswerModel>
       questionId: null == questionId
           ? _value.questionId
           : questionId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
     ) as $Val);
   }
 }
@@ -93,7 +87,7 @@ abstract class _$$AnswerModelImplCopyWith<$Res>
       __$$AnswerModelImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({int id, String line, String answer, int questionId});
+  $Res call({String id, String line, String answer, String questionId});
 }
 
 /// @nodoc
@@ -104,8 +98,6 @@ class __$$AnswerModelImplCopyWithImpl<$Res>
       _$AnswerModelImpl _value, $Res Function(_$AnswerModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of AnswerModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -118,7 +110,7 @@ class __$$AnswerModelImplCopyWithImpl<$Res>
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       line: null == line
           ? _value.line
           : line // ignore: cast_nullable_to_non_nullable
@@ -130,7 +122,7 @@ class __$$AnswerModelImplCopyWithImpl<$Res>
       questionId: null == questionId
           ? _value.questionId
           : questionId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
     ));
   }
 }
@@ -139,22 +131,23 @@ class __$$AnswerModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$AnswerModelImpl with DiagnosticableTreeMixin implements _AnswerModel {
   const _$AnswerModelImpl(
-      {required this.id,
-      required this.line,
-      required this.answer,
-      required this.questionId});
+      {this.id = '', this.line = '', this.answer = '', this.questionId = ''});
 
   factory _$AnswerModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$AnswerModelImplFromJson(json);
 
   @override
-  final int id;
+  @JsonKey()
+  final String id;
   @override
+  @JsonKey()
   final String line;
   @override
+  @JsonKey()
   final String answer;
   @override
-  final int questionId;
+  @JsonKey()
+  final String questionId;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
@@ -184,13 +177,11 @@ class _$AnswerModelImpl with DiagnosticableTreeMixin implements _AnswerModel {
                 other.questionId == questionId));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, line, answer, questionId);
 
-  /// Create a copy of AnswerModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AnswerModelImplCopyWith<_$AnswerModelImpl> get copyWith =>
@@ -206,27 +197,24 @@ class _$AnswerModelImpl with DiagnosticableTreeMixin implements _AnswerModel {
 
 abstract class _AnswerModel implements AnswerModel {
   const factory _AnswerModel(
-      {required final int id,
-      required final String line,
-      required final String answer,
-      required final int questionId}) = _$AnswerModelImpl;
+      {final String id,
+      final String line,
+      final String answer,
+      final String questionId}) = _$AnswerModelImpl;
 
   factory _AnswerModel.fromJson(Map<String, dynamic> json) =
       _$AnswerModelImpl.fromJson;
 
   @override
-  int get id;
+  String get id;
   @override
   String get line;
   @override
   String get answer;
   @override
-  int get questionId;
-
-  /// Create a copy of AnswerModel
-  /// with the given fields replaced by the non-null parameter values.
+  String get questionId;
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AnswerModelImplCopyWith<_$AnswerModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

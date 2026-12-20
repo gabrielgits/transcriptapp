@@ -8,9 +8,9 @@ part of 'classe_model.dart';
 
 _$ClasseModelImpl _$$ClasseModelImplFromJson(Map<String, dynamic> json) =>
     _$ClasseModelImpl(
-      id: (json['id'] as num).toInt(),
-      summary: json['summary'] as String,
-      courseId: (json['courseId'] as num).toInt(),
+      id: json['id'] as String? ?? '',
+      summary: json['summary'] as String? ?? '',
+      courseId: json['courseId'] as String? ?? '',
     );
 
 Map<String, dynamic> _$$ClasseModelImplToJson(_$ClasseModelImpl instance) =>

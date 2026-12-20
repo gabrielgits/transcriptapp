@@ -7,6 +7,7 @@ import 'package:transcriptapp/src/utils/helpers.dart';
 
 import '../../domain/models/teste_model.dart';
 import '../widgets/icon_status_widget.dart';
+import '../widgets/student_answers_review_widget.dart';
 
 class TesteDetailPage extends StatelessWidget {
   final TesteModel teste;
@@ -18,7 +19,7 @@ class TesteDetailPage extends StatelessWidget {
     const space = 10.0;
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr('testeDetails.title')), // Use tr() for localization
+        title: Text(tr('testeDetails.title')),
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),
       body: SingleChildScrollView(
@@ -33,10 +34,7 @@ class TesteDetailPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: space),
-            _buildInfoRow(
-              tr('testeDetails.subject'),
-              teste.exam.classe.summary,
-            ),
+            _InfoRow(label: tr('testeDetails.subject'), value: teste.exam.classe.summary),
             const SizedBox(height: space),
             Row(
               children: [
@@ -57,63 +55,97 @@ class TesteDetailPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: space),
-            if (teste.status != 'ongoing' && teste.status != 'pending')
-              _buildInfoRow(
-                tr('testeDetails.score'),
-                teste.score.toStringAsFixed(1),
-              ),
+            if (teste.isClosed)
+              _InfoRow(label: tr('testeDetails.score'), value: teste.score.toStringAsFixed(1)),
             const SizedBox(height: space),
+            _InfoRow(
+              label: tr('testeDetails.duration'),
+              value: tr('testeDetails.minutes', namedArgs: {'minutes': '${teste.exam.time}'}),
+            ),
             const BformDivider(),
-            _buildInfoRow(tr('testeDetails.examDate'),
-                dateHelper(date: teste.createdAt.toString())),
+            _InfoRow(
+              label: tr('testeDetails.examDate'),
+              value: dateHelper(date: teste.createdAt.toString()),
+            ),
             const SizedBox(height: space),
-            _buildInfoRow(tr('testeDetails.createDate'),
-                dateHelper(date: teste.exam.createdAt.toString())),
+            _InfoRow(
+              label: tr('testeDetails.createDate'),
+              value: dateHelper(date: teste.exam.createdAt.toString()),
+            ),
             const BformDivider(),
             const SizedBox(height: 20),
-            if (teste.status == 'ongoing' || teste.status == 'pending')
-              Center(
-                child: BformButton(
-                  colors: const [
-                    Colors.blueAccent,
-                    Colors.lightBlueAccent,
-                    Colors.lightBlue
-                  ],
-                  fontSize: 20,
-                  style: BformButtonStyle.highlighted,
-                  onPressed: () async {
-                    final result = await alertshowDialog(
-                      title: tr('testeDetails.startExam'),
-                      content: Text(tr('testeDetails.warning')),
-                      noButton: tr('testeDetails.no'),
-                      yesButton: tr('testeDetails.yes'),
-                      context: context,
-                    );
-                    if (context.mounted && result) {
-                      context.pushNamed(
-                        'testes-play',
-                        extra: {'testeId': teste.id},
-                      );
-                    }
-                  },
-                  label: tr('testeDetails.start'),
-                ),
+            if (teste.isOpen && teste.exam.isOpen) _StartButton(teste: teste),
+            if (teste.isOpen && !teste.exam.isOpen)
+              ListTile(
+                leading: const Icon(Icons.schedule),
+                title: Text(tr('testeDetails.notOpenYet')),
               ),
+            if (teste.status == 'finished') ...[
+              Text(
+                tr('testeDetails.review'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: space),
+              StudentAnswersReviewWidget(testeId: teste.id),
+            ],
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildInfoRow(String label, String value) {
+class _StartButton extends StatelessWidget {
+  const _StartButton({required this.teste});
+
+  final TesteModel teste;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: BformButton(
+        colors: const [Colors.blueAccent, Colors.lightBlueAccent, Colors.lightBlue],
+        fontSize: 20,
+        style: BformButtonStyle.highlighted,
+        onPressed: () async {
+          final result = await alertshowDialog(
+            title: tr('testeDetails.startExam'),
+            content: Text(
+              tr('testeDetails.warning', namedArgs: {'minutes': '${teste.exam.time}'}),
+            ),
+            noButton: tr('testeDetails.no'),
+            yesButton: tr('testeDetails.yes'),
+            context: context,
+          );
+          if (context.mounted && result) {
+            context.pushNamed('testes-play', extra: {'testeId': teste.id});
+          }
+        },
+        label: tr('testeDetails.start'),
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
+        Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
         const Spacer(),
-        Text(value, style: TextStyle(color: Colors.grey[700])),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: TextStyle(color: Colors.grey[700]),
+          ),
+        ),
       ],
     );
   }

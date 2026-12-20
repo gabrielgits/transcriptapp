@@ -14,23 +14,12 @@ T _$identity<T>(T value) => value;
 final _privateConstructorUsedError = UnsupportedError(
     'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
-DailypointReportModel _$DailypointReportModelFromJson(
-    Map<String, dynamic> json) {
-  return _DailypointReportModel.fromJson(json);
-}
-
 /// @nodoc
 mixin _$DailypointReportModel {
   int get countAll => throw _privateConstructorUsedError;
   double get average => throw _privateConstructorUsedError;
-  dynamic get attributes => throw _privateConstructorUsedError;
 
-  /// Serializes this DailypointReportModel to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of DailypointReportModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $DailypointReportModelCopyWith<DailypointReportModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -41,7 +30,7 @@ abstract class $DailypointReportModelCopyWith<$Res> {
           $Res Function(DailypointReportModel) then) =
       _$DailypointReportModelCopyWithImpl<$Res, DailypointReportModel>;
   @useResult
-  $Res call({int countAll, double average, dynamic attributes});
+  $Res call({int countAll, double average});
 }
 
 /// @nodoc
@@ -55,14 +44,11 @@ class _$DailypointReportModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of DailypointReportModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? countAll = null,
     Object? average = null,
-    Object? attributes = freezed,
   }) {
     return _then(_value.copyWith(
       countAll: null == countAll
@@ -73,10 +59,6 @@ class _$DailypointReportModelCopyWithImpl<$Res,
           ? _value.average
           : average // ignore: cast_nullable_to_non_nullable
               as double,
-      attributes: freezed == attributes
-          ? _value.attributes
-          : attributes // ignore: cast_nullable_to_non_nullable
-              as dynamic,
     ) as $Val);
   }
 }
@@ -90,7 +72,7 @@ abstract class _$$DailypointReportModelImplCopyWith<$Res>
       __$$DailypointReportModelImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({int countAll, double average, dynamic attributes});
+  $Res call({int countAll, double average});
 }
 
 /// @nodoc
@@ -102,14 +84,11 @@ class __$$DailypointReportModelImplCopyWithImpl<$Res>
       $Res Function(_$DailypointReportModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of DailypointReportModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? countAll = null,
     Object? average = null,
-    Object? attributes = freezed,
   }) {
     return _then(_$DailypointReportModelImpl(
       countAll: null == countAll
@@ -120,32 +99,27 @@ class __$$DailypointReportModelImplCopyWithImpl<$Res>
           ? _value.average
           : average // ignore: cast_nullable_to_non_nullable
               as double,
-      attributes: freezed == attributes ? _value.attributes! : attributes,
     ));
   }
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class _$DailypointReportModelImpl
     with DiagnosticableTreeMixin
     implements _DailypointReportModel {
-  const _$DailypointReportModelImpl(
-      {required this.countAll, required this.average, this.attributes});
-
-  factory _$DailypointReportModelImpl.fromJson(Map<String, dynamic> json) =>
-      _$$DailypointReportModelImplFromJson(json);
+  const _$DailypointReportModelImpl({this.countAll = 0, this.average = 0});
 
   @override
+  @JsonKey()
   final int countAll;
   @override
+  @JsonKey()
   final double average;
-  @override
-  final dynamic attributes;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'DailypointReportModel(countAll: $countAll, average: $average, attributes: $attributes)';
+    return 'DailypointReportModel(countAll: $countAll, average: $average)';
   }
 
   @override
@@ -154,8 +128,7 @@ class _$DailypointReportModelImpl
     properties
       ..add(DiagnosticsProperty('type', 'DailypointReportModel'))
       ..add(DiagnosticsProperty('countAll', countAll))
-      ..add(DiagnosticsProperty('average', average))
-      ..add(DiagnosticsProperty('attributes', attributes));
+      ..add(DiagnosticsProperty('average', average));
   }
 
   @override
@@ -165,53 +138,30 @@ class _$DailypointReportModelImpl
             other is _$DailypointReportModelImpl &&
             (identical(other.countAll, countAll) ||
                 other.countAll == countAll) &&
-            (identical(other.average, average) || other.average == average) &&
-            const DeepCollectionEquality()
-                .equals(other.attributes, attributes));
+            (identical(other.average, average) || other.average == average));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, countAll, average,
-      const DeepCollectionEquality().hash(attributes));
+  int get hashCode => Object.hash(runtimeType, countAll, average);
 
-  /// Create a copy of DailypointReportModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$DailypointReportModelImplCopyWith<_$DailypointReportModelImpl>
       get copyWith => __$$DailypointReportModelImplCopyWithImpl<
           _$DailypointReportModelImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$DailypointReportModelImplToJson(
-      this,
-    );
-  }
 }
 
 abstract class _DailypointReportModel implements DailypointReportModel {
   const factory _DailypointReportModel(
-      {required final int countAll,
-      required final double average,
-      final dynamic attributes}) = _$DailypointReportModelImpl;
-
-  factory _DailypointReportModel.fromJson(Map<String, dynamic> json) =
-      _$DailypointReportModelImpl.fromJson;
+      {final int countAll, final double average}) = _$DailypointReportModelImpl;
 
   @override
   int get countAll;
   @override
   double get average;
   @override
-  dynamic get attributes;
-
-  /// Create a copy of DailypointReportModel
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$DailypointReportModelImplCopyWith<_$DailypointReportModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

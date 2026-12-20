@@ -9,11 +9,11 @@ part of 'student_score_model.dart';
 _$StudentScoreModelImpl _$$StudentScoreModelImplFromJson(
         Map<String, dynamic> json) =>
     _$StudentScoreModelImpl(
-      testesAverage: (json['testesAverage'] as num).toDouble(),
-      attendancesPercent: (json['attendancesPercent'] as num).toDouble(),
+      testesAverage: (json['testesAverage'] as num?)?.toDouble() ?? 0,
+      attendancesPercent: (json['attendancesPercent'] as num?)?.toDouble() ?? 0,
       dailypointsAverageFinal:
-          (json['dailypointsAverageFinal'] as num).toDouble(),
-      finalAverage: (json['finalAverage'] as num).toDouble(),
+          (json['dailypointsAverageFinal'] as num?)?.toDouble() ?? 0,
+      finalAverage: (json['finalAverage'] as num?)?.toDouble() ?? 0,
     );
 
 Map<String, dynamic> _$$StudentScoreModelImplToJson(

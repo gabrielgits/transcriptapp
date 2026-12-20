@@ -25,7 +25,7 @@
   "login": {
     "title": "Login",
     "subtitle": "Faça login na sua conta",
-    "phone": "Telefone",
+    "phone": "Telefone ou e-mail",
     "password": "Senha",
     "forgotPassword": "Esqueceu a Senha?",
     "btnLogin": "Entrar",
@@ -34,15 +34,18 @@
     "facebbok": "Entrar com Facebook",
     "or": "não tem uma conta",
     "failed": "Falha no login. Por favor, tente novamente.",
-    "changePassword": "Alterar Senha"
+    "changePassword": "Alterar Senha",
+    "phoneHint": "Ex: 923123456",
+    "forgotPasswordInfo": "Peça ao seu professor para redefinir a sua palavra-passe."
   },
   "profile": {
     "title": "Meu Perfil",
     "countPresent": "Presenças",
     "countAbsent": "Ausencias",
     "countAll": "Aulas",
-    "teacher" : "Professor",
-    "changePassword": "Alterar Senha"
+    "teacher": "Professor",
+    "changePassword": "Alterar Senha",
+    "edit": "Editar Perfil"
   },
   "changePwd": {
     "title": "Alterar Senha",
@@ -101,7 +104,10 @@
     "active": "Ativo",
     "inactive": "Inativo",
     "absent": "Ausencia",
-    "present": "Presença"
+    "present": "Presença",
+    "missing": "Em falta",
+    "new": "Nova",
+    "read": "Lida"
   },
   "student": {
     "testesAverage": "Média de Exames",
@@ -120,7 +126,16 @@
     "startExam": "Você quer começar agora?",
     "yes": "Sim",
     "no": "Não",
-    "warning": "Se você começar o teste, não poderá voltar."
+    "warning": "Depois de começar, terá {minutes} minutos e não poderá voltar atrás.",
+    "duration": "Duração",
+    "minutes": "{minutes} min",
+    "notOpenYet": "Este teste ainda não está aberto. Aguarde que o professor inicie o exame.",
+    "review": "Correção",
+    "correctionLater": "A correção estará disponível quando o exame terminar.",
+    "noAnswers": "Não foram submetidas respostas.",
+    "noAnswer": "Sem resposta",
+    "yourAnswer": "A sua resposta",
+    "correctAnswer": "Resposta correta"
   },
   "testePlay": {
     "title": "Jogar Teste",
@@ -130,10 +145,287 @@
     "send": "Enviar Respostas",
     "yes": "Sim",
     "no": "Não",
-    "warning": "Você quer terminar o teste e enviar as respostas?"
+    "warning": "Você quer terminar o teste e enviar as respostas?",
+    "success": "Respostas enviadas com sucesso. Nota: {score}",
+    "notAvailable": "Este teste não está disponível. O exame pode ainda não ter começado ou já ter terminado.",
+    "timeOver": "O tempo para este teste terminou.",
+    "expired": "O tempo terminou: o teste foi fechado como em falta.",
+    "noQuestions": "Este teste não tem perguntas.",
+    "timeLeft": "Tempo restante"
   },
   "noDataScreen": {
     "search": "Não há dados para mostrar",
     "goHome": "Ir para Início"
+  },
+  "config": {
+    "localeError": "Idioma não alterado"
+  },
+  "errors": {
+    "generic": "Ocorreu um erro. Por favor, tente novamente.",
+    "fillAll": "Por favor, preencha todos os campos.",
+    "invalidCredentials": "Telefone/e-mail ou palavra-passe incorretos.",
+    "invalidPhone": "Número de telefone inválido (6 a 16 dígitos).",
+    "alreadyRegistered": "Este número de telefone já está registado.",
+    "weakPassword": "A palavra-passe deve ter pelo menos 6 caracteres.",
+    "tooManyRequests": "Demasiadas tentativas. Aguarde um momento e tente novamente.",
+    "network": "Sem ligação. Verifique a sua internet e tente novamente.",
+    "permissionDenied": "Não tem permissão para fazer isto.",
+    "recentLogin": "Por segurança, inicie sessão novamente e tente outra vez.",
+    "userDisabled": "Esta conta foi desativada.",
+    "profileNotFound": "O perfil da sua conta não foi encontrado. Contacte o seu professor.",
+    "unauthenticated": "Por favor, inicie sessão novamente.",
+    "notFound": "Não encontrado.",
+    "invalidImage": "Apenas são permitidas imagens JPEG, PNG ou WebP.",
+    "imageTooLarge": "A imagem deve ter menos de 2 MB."
+  },
+  "signup": {
+    "title": "Registar",
+    "subtitle": "Crie a sua conta de estudante",
+    "name": "Nome completo",
+    "phone": "Telefone",
+    "course": "Curso",
+    "password": "Palavra-passe",
+    "confirmPassword": "Confirmar palavra-passe",
+    "btnSignUp": "Registar",
+    "or": "já tem uma conta",
+    "btnLogin": "Entrar",
+    "selectCourse": "Por favor, selecione o seu curso.",
+    "notMatch": "A palavra-passe e a confirmação não coincidem",
+    "noCourses": "Ainda não existem cursos disponíveis.",
+    "success": "Conta criada com sucesso"
+  },
+  "editProfile": {
+    "title": "Editar Perfil",
+    "name": "Nome completo",
+    "save": "Guardar",
+    "saved": "Perfil atualizado",
+    "photoUpdated": "Fotografia atualizada",
+    "invalidName": "O nome deve ter entre 1 e 64 caracteres."
+  },
+  "admin": {
+    "title": "Administração",
+    "welcome": "Bem-vindo(a), {name}",
+    "placeholder": "A área de administração estará disponível em breve.",
+    "nav": {
+      "dashboard": "Painel",
+      "courses": "Turmas",
+      "staff": "Professores e administradores",
+      "students": "Alunos",
+      "lessons": "Aulas",
+      "exams": "Testes",
+      "notifications": "Notificações"
+    },
+    "roles": {
+      "student": "Aluno",
+      "teacher": "Professor",
+      "admin": "Administrador"
+    },
+    "status": {
+      "pending": "Publicado",
+      "ongoing": "Aberto",
+      "finished": "Fechado",
+      "missing": "Em falta"
+    },
+    "common": {
+      "cancel": "Cancelar",
+      "confirm": "Confirmar",
+      "save": "Guardar",
+      "saveAll": "Guardar tudo",
+      "create": "Criar",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "change": "Alterar",
+      "retry": "Tentar novamente",
+      "refresh": "Atualizar",
+      "back": "Voltar",
+      "actions": "Ações",
+      "search": "Pesquisar…",
+      "noMatches": "Nenhum resultado corresponde à pesquisa.",
+      "noRecords": "Ainda não há registos.",
+      "saved": "Alterações guardadas.",
+      "deleted": "Eliminado."
+    },
+    "validation": {
+      "required": "Campo obrigatório.",
+      "email": "Introduza um endereço de e-mail válido.",
+      "passwordMin": "A palavra-passe deve ter pelo menos 6 caracteres.",
+      "passwordMismatch": "As palavras-passe não coincidem.",
+      "time": "Introduza uma duração entre 1 e 600 minutos.",
+      "point": "0 a 20"
+    },
+    "errors": {
+      "examLocked": "As perguntas já não podem ser alteradas: o teste está aberto ou fechado.",
+      "invalidTransition": "Esta mudança de estado não é permitida. Atualize e tente novamente.",
+      "alreadyExists": "Este e-mail ou número de telefone já está registado.",
+      "invalidData": "Alguns dados são inválidos. Verifique o formulário e tente novamente.",
+      "notAllowedNow": "Esta ação não é permitida neste momento."
+    },
+    "dashboard": {
+      "students": "Alunos",
+      "openExams": "Testes publicados / abertos",
+      "averageFinal": "Média da nota final",
+      "latestResults": "Últimos resultados",
+      "noResults": "Ainda não há testes submetidos."
+    },
+    "courses": {
+      "course": "Turma",
+      "create": "Nova turma",
+      "edit": "Editar turma",
+      "delete": "Eliminar turma",
+      "deleteConfirm": "Eliminar a turma \"{name}\"? Os alunos, aulas e testes não são eliminados, mas deixam de pertencer a uma turma existente.",
+      "name": "Nome",
+      "room": "Sala",
+      "roomValue": "Sala {room}",
+      "teacher": "Professor",
+      "noTeacher": "Sem professor atribuído",
+      "noCourses": "Não há turmas para mostrar."
+    },
+    "accounts": {
+      "name": "Nome completo",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "password": "Palavra-passe",
+      "newPassword": "Nova palavra-passe",
+      "confirmPassword": "Confirmar palavra-passe",
+      "showPassword": "Mostrar palavra-passe",
+      "hidePassword": "Ocultar palavra-passe",
+      "created": "Conta criada.",
+      "resetPassword": "Redefinir palavra-passe",
+      "resetPasswordFor": "Defina uma nova palavra-passe para {name}. A sessão será terminada em todos os dispositivos.",
+      "passwordReset": "Palavra-passe alterada.",
+      "active": "Ativa",
+      "inactive": "Inativa",
+      "activate": "Ativar",
+      "deactivate": "Desativar",
+      "activateConfirm": "Ativar a conta de {name}?",
+      "deactivateConfirm": "Desativar a conta de {name}? Perderá o acesso até ser reativada.",
+      "delete": "Eliminar conta",
+      "deleteConfirm": "Eliminar definitivamente a conta de {name}? Esta ação não pode ser anulada."
+    },
+    "staff": {
+      "create": "Novo professor / administrador",
+      "empty": "Não há professores nem administradores."
+    },
+    "students": {
+      "create": "Novo aluno",
+      "empty": "Esta turma ainda não tem alunos.",
+      "phoneHelper": "O aluno inicia sessão com este número de telefone.",
+      "tests": "Testes ({n})",
+      "attendances": "Presenças ({n})",
+      "dailypoints": "Pontos diários ({n})"
+    },
+    "stats": {
+      "none": "Ainda não há estatísticas.",
+      "finalAverage": "Nota final",
+      "testesAverage": "Média dos testes",
+      "attendances": "Presenças",
+      "dailypointsAverage": "Média dos pontos diários",
+      "dailypointsBonus": "Bónus dos pontos diários"
+    },
+    "lessons": {
+      "create": "Nova aula",
+      "edit": "Editar aula",
+      "delete": "Eliminar aula",
+      "deleteConfirm": "Eliminar a aula \"{name}\" com as presenças e os pontos diários? Os testes associados mantêm uma cópia do sumário.",
+      "summary": "Sumário",
+      "date": "Data",
+      "empty": "Esta turma ainda não tem aulas."
+    },
+    "attendance": {
+      "title": "Presenças",
+      "present": "Presente",
+      "absent": "Ausente",
+      "pending": "Pendente",
+      "allPresent": "Todos presentes",
+      "allAbsent": "Todos ausentes",
+      "summary": "{present} de {total} presentes",
+      "saved": "Presenças guardadas."
+    },
+    "dailypoints": {
+      "title": "Pontos diários",
+      "summary": "{graded} de {total} avaliados (vazio = não avaliado)",
+      "saved": "Pontos diários guardados."
+    },
+    "exams": {
+      "create": "Novo teste",
+      "edit": "Editar teste",
+      "delete": "Eliminar teste",
+      "deleteConfirm": "Eliminar o teste \"{name}\" com as perguntas e todas as provas dos alunos? Esta ação não pode ser anulada.",
+      "name": "Nome",
+      "lesson": "Aula",
+      "time": "Duração",
+      "minutes": "{n} min",
+      "excludeFromAverage": "Excluir da média",
+      "excludeFromAverageHint": "As notas deste teste não contam para a nota final.",
+      "excluded": "Não conta para a média",
+      "needLesson": "Crie primeiro uma aula para esta turma.",
+      "publish": "Publicar",
+      "publishHint": "Ao publicar, o teste fica visível para todos os alunos da turma. Só o podem iniciar depois de o abrir.",
+      "created": "Teste publicado.",
+      "empty": "Esta turma ainda não tem testes.",
+      "allStatuses": "Todos os estados",
+      "open": "Abrir teste",
+      "close": "Fechar teste",
+      "openConfirm": "Abrir o teste? Os alunos podem iniciá-lo de imediato e as perguntas deixam de poder ser alteradas.",
+      "openNoQuestions": "Este teste não tem perguntas. Abrir mesmo assim? Depois já não será possível adicionar perguntas.",
+      "closeConfirm": "Fechar o teste? As provas não submetidas passam a \"em falta\" com nota 0 e os alunos passam a ver as correções. Esta ação não pode ser anulada.",
+      "statusChanged": "Estado do teste atualizado.",
+      "statusHint": {
+        "pending": "Publicado: os alunos veem-no mas ainda não o podem iniciar. As perguntas podem ser editadas.",
+        "ongoing": "Aberto: os alunos podem iniciá-lo e submetê-lo. As perguntas estão bloqueadas.",
+        "finished": "Fechado: as correções estão visíveis para os alunos."
+      }
+    },
+    "questions": {
+      "title": "Perguntas",
+      "create": "Nova pergunta",
+      "edit": "Editar pergunta",
+      "delete": "Eliminar pergunta",
+      "deleteConfirm": "Eliminar esta pergunta?",
+      "question": "Pergunta",
+      "order": "Ordem",
+      "option": "Opção {line}",
+      "optionsHint": "2 a 6 opções. Selecione a correta.",
+      "addOption": "Adicionar opção",
+      "removeOption": "Remover opção",
+      "empty": "Ainda não há perguntas.",
+      "reorderHint": "Arraste as pegas para reordenar.",
+      "locked": "O teste está aberto ou fechado: as perguntas são só de leitura.",
+      "errors": {
+        "emptyQuestion": "Escreva a pergunta.",
+        "tooFewOptions": "Adicione pelo menos 2 opções.",
+        "tooManyOptions": "Use no máximo 6 opções.",
+        "emptyOption": "Preencha todas as opções.",
+        "noCorrectAnswer": "Selecione a opção correta."
+      }
+    },
+    "results": {
+      "title": "Resultados",
+      "empty": "Ainda não há provas.",
+      "summary": "{submitted} de {total} submetidos · média {average}",
+      "correctOf": "{correct}/{total} certas",
+      "scoreValue": "Nota {score}",
+      "noAnswers": "Não foram submetidas respostas.",
+      "correctAnswer": "Resposta correta",
+      "chosen": "Escolhida"
+    },
+    "notifications": {
+      "create": "Enviar notificação",
+      "recipient": "Destinatário",
+      "allStudents": "Todos os alunos ({n})",
+      "titleField": "Título",
+      "text": "Mensagem",
+      "send": "Enviar",
+      "sent": "Notificação enviada.",
+      "empty": "Não foram enviadas notificações a esta turma.",
+      "delete": "Eliminar notificação",
+      "deleteConfirm": "Eliminar esta notificação? O aluno deixará de a ver."
+    }
+  },
+  "notifications": {
+    "title": "Notificações",
+    "error": "Erro ao carregar as notificações",
+    "empty": "Não tem notificações",
+    "newTest": "Novo teste disponível"
   }
 }

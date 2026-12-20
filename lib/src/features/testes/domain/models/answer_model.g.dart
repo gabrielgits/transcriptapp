@@ -8,10 +8,10 @@ part of 'answer_model.dart';
 
 _$AnswerModelImpl _$$AnswerModelImplFromJson(Map<String, dynamic> json) =>
     _$AnswerModelImpl(
-      id: (json['id'] as num).toInt(),
-      line: json['line'] as String,
-      answer: json['answer'] as String,
-      questionId: (json['questionId'] as num).toInt(),
+      id: json['id'] as String? ?? '',
+      line: json['line'] as String? ?? '',
+      answer: json['answer'] as String? ?? '',
+      questionId: json['questionId'] as String? ?? '',
     );
 
 Map<String, dynamic> _$$AnswerModelImplToJson(_$AnswerModelImpl instance) =>

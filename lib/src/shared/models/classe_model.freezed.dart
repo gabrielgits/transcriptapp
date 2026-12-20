@@ -20,16 +20,12 @@ ClasseModel _$ClasseModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$ClasseModel {
-  int get id => throw _privateConstructorUsedError;
+  String get id => throw _privateConstructorUsedError;
   String get summary => throw _privateConstructorUsedError;
-  int get courseId => throw _privateConstructorUsedError;
+  String get courseId => throw _privateConstructorUsedError;
 
-  /// Serializes this ClasseModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ClasseModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ClasseModelCopyWith<ClasseModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -40,7 +36,7 @@ abstract class $ClasseModelCopyWith<$Res> {
           ClasseModel value, $Res Function(ClasseModel) then) =
       _$ClasseModelCopyWithImpl<$Res, ClasseModel>;
   @useResult
-  $Res call({int id, String summary, int courseId});
+  $Res call({String id, String summary, String courseId});
 }
 
 /// @nodoc
@@ -53,8 +49,6 @@ class _$ClasseModelCopyWithImpl<$Res, $Val extends ClasseModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ClasseModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -66,7 +60,7 @@ class _$ClasseModelCopyWithImpl<$Res, $Val extends ClasseModel>
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       summary: null == summary
           ? _value.summary
           : summary // ignore: cast_nullable_to_non_nullable
@@ -74,7 +68,7 @@ class _$ClasseModelCopyWithImpl<$Res, $Val extends ClasseModel>
       courseId: null == courseId
           ? _value.courseId
           : courseId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
     ) as $Val);
   }
 }
@@ -87,7 +81,7 @@ abstract class _$$ClasseModelImplCopyWith<$Res>
       __$$ClasseModelImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({int id, String summary, int courseId});
+  $Res call({String id, String summary, String courseId});
 }
 
 /// @nodoc
@@ -98,8 +92,6 @@ class __$$ClasseModelImplCopyWithImpl<$Res>
       _$ClasseModelImpl _value, $Res Function(_$ClasseModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ClasseModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -111,7 +103,7 @@ class __$$ClasseModelImplCopyWithImpl<$Res>
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       summary: null == summary
           ? _value.summary
           : summary // ignore: cast_nullable_to_non_nullable
@@ -119,7 +111,7 @@ class __$$ClasseModelImplCopyWithImpl<$Res>
       courseId: null == courseId
           ? _value.courseId
           : courseId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
     ));
   }
 }
@@ -128,17 +120,20 @@ class __$$ClasseModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$ClasseModelImpl with DiagnosticableTreeMixin implements _ClasseModel {
   const _$ClasseModelImpl(
-      {required this.id, required this.summary, required this.courseId});
+      {this.id = '', this.summary = '', this.courseId = ''});
 
   factory _$ClasseModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$ClasseModelImplFromJson(json);
 
   @override
-  final int id;
+  @JsonKey()
+  final String id;
   @override
+  @JsonKey()
   final String summary;
   @override
-  final int courseId;
+  @JsonKey()
+  final String courseId;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
@@ -166,13 +161,11 @@ class _$ClasseModelImpl with DiagnosticableTreeMixin implements _ClasseModel {
                 other.courseId == courseId));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, summary, courseId);
 
-  /// Create a copy of ClasseModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ClasseModelImplCopyWith<_$ClasseModelImpl> get copyWith =>
@@ -188,24 +181,21 @@ class _$ClasseModelImpl with DiagnosticableTreeMixin implements _ClasseModel {
 
 abstract class _ClasseModel implements ClasseModel {
   const factory _ClasseModel(
-      {required final int id,
-      required final String summary,
-      required final int courseId}) = _$ClasseModelImpl;
+      {final String id,
+      final String summary,
+      final String courseId}) = _$ClasseModelImpl;
 
   factory _ClasseModel.fromJson(Map<String, dynamic> json) =
       _$ClasseModelImpl.fromJson;
 
   @override
-  int get id;
+  String get id;
   @override
   String get summary;
   @override
-  int get courseId;
-
-  /// Create a copy of ClasseModel
-  /// with the given fields replaced by the non-null parameter values.
+  String get courseId;
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ClasseModelImplCopyWith<_$ClasseModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

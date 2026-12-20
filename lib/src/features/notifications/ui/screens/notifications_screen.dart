@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:transcriptapp/src/shared/screens/no_data_view.dart';
 import 'package:transcriptapp/src/shared/screens/show_error_view.dart';
+import 'package:transcriptapp/src/shared/widgets/error_message.dart';
 import 'package:transcriptapp/src/shared/widgets/loading_widget.dart';
 
 import '../view_models/notifications_view_model.dart';
@@ -14,20 +16,24 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(getAllNotificationsViewModelProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('notifications.title')),
-      ),
+      appBar: AppBar(title: Text(tr('notifications.title'))),
       body: controller.when(
         loading: () => const Center(child: LoadingWidget()),
         error: (error, _) => ShowErrorView(
-          title: 'Error on get notifications',
-          detail: error.toString(),
-          onPressed: () => {},
+          title: tr('notifications.error'),
+          detail: errorMessage(error),
+          onPressed: () => ref.invalidate(getAllNotificationsViewModelProvider),
         ),
         data: (notifications) {
+          if (notifications.isEmpty) {
+            return NoDataView(title: tr('notifications.empty'));
+          }
           return ListView.builder(
             itemCount: notifications.length,
-            itemBuilder: (_, index) => NotificationCard(notification: notifications[index]),
+            itemBuilder: (_, index) => NotificationCard(
+              key: ValueKey(notifications[index].id),
+              notification: notifications[index],
+            ),
           );
         },
       ),

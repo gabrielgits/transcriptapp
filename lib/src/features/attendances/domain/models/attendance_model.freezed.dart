@@ -20,19 +20,19 @@ AttendanceModel _$AttendanceModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$AttendanceModel {
-  int get id => throw _privateConstructorUsedError;
+  String get id => throw _privateConstructorUsedError;
+
+  /// 'pending' | 'present' | 'absent'
   String get status => throw _privateConstructorUsedError;
-  int get studentId => throw _privateConstructorUsedError;
-  int get classeId => throw _privateConstructorUsedError;
+  String get studentId => throw _privateConstructorUsedError;
+  String get courseId => throw _privateConstructorUsedError;
+  String get classeId => throw _privateConstructorUsedError;
   ClasseModel get classe => throw _privateConstructorUsedError;
+  @TimestampConverter()
   DateTime get createdAt => throw _privateConstructorUsedError;
 
-  /// Serializes this AttendanceModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AttendanceModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AttendanceModelCopyWith<AttendanceModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -44,12 +44,13 @@ abstract class $AttendanceModelCopyWith<$Res> {
       _$AttendanceModelCopyWithImpl<$Res, AttendanceModel>;
   @useResult
   $Res call(
-      {int id,
+      {String id,
       String status,
-      int studentId,
-      int classeId,
+      String studentId,
+      String courseId,
+      String classeId,
       ClasseModel classe,
-      DateTime createdAt});
+      @TimestampConverter() DateTime createdAt});
 
   $ClasseModelCopyWith<$Res> get classe;
 }
@@ -64,14 +65,13 @@ class _$AttendanceModelCopyWithImpl<$Res, $Val extends AttendanceModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AttendanceModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
     Object? status = null,
     Object? studentId = null,
+    Object? courseId = null,
     Object? classeId = null,
     Object? classe = null,
     Object? createdAt = null,
@@ -80,7 +80,7 @@ class _$AttendanceModelCopyWithImpl<$Res, $Val extends AttendanceModel>
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       status: null == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -88,11 +88,15 @@ class _$AttendanceModelCopyWithImpl<$Res, $Val extends AttendanceModel>
       studentId: null == studentId
           ? _value.studentId
           : studentId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
+      courseId: null == courseId
+          ? _value.courseId
+          : courseId // ignore: cast_nullable_to_non_nullable
+              as String,
       classeId: null == classeId
           ? _value.classeId
           : classeId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       classe: null == classe
           ? _value.classe
           : classe // ignore: cast_nullable_to_non_nullable
@@ -104,8 +108,6 @@ class _$AttendanceModelCopyWithImpl<$Res, $Val extends AttendanceModel>
     ) as $Val);
   }
 
-  /// Create a copy of AttendanceModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ClasseModelCopyWith<$Res> get classe {
@@ -124,12 +126,13 @@ abstract class _$$AttendanceModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {int id,
+      {String id,
       String status,
-      int studentId,
-      int classeId,
+      String studentId,
+      String courseId,
+      String classeId,
       ClasseModel classe,
-      DateTime createdAt});
+      @TimestampConverter() DateTime createdAt});
 
   @override
   $ClasseModelCopyWith<$Res> get classe;
@@ -143,14 +146,13 @@ class __$$AttendanceModelImplCopyWithImpl<$Res>
       _$AttendanceModelImpl _value, $Res Function(_$AttendanceModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of AttendanceModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
     Object? status = null,
     Object? studentId = null,
+    Object? courseId = null,
     Object? classeId = null,
     Object? classe = null,
     Object? createdAt = null,
@@ -159,7 +161,7 @@ class __$$AttendanceModelImplCopyWithImpl<$Res>
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       status: null == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -167,11 +169,15 @@ class __$$AttendanceModelImplCopyWithImpl<$Res>
       studentId: null == studentId
           ? _value.studentId
           : studentId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
+      courseId: null == courseId
+          ? _value.courseId
+          : courseId // ignore: cast_nullable_to_non_nullable
+              as String,
       classeId: null == classeId
           ? _value.classeId
           : classeId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       classe: null == classe
           ? _value.classe
           : classe // ignore: cast_nullable_to_non_nullable
@@ -190,32 +196,44 @@ class _$AttendanceModelImpl
     with DiagnosticableTreeMixin
     implements _AttendanceModel {
   const _$AttendanceModelImpl(
-      {required this.id,
-      required this.status,
-      required this.studentId,
-      required this.classeId,
-      required this.classe,
-      required this.createdAt});
+      {this.id = '',
+      this.status = 'pending',
+      this.studentId = '',
+      this.courseId = '',
+      this.classeId = '',
+      this.classe = const ClasseModel(),
+      @TimestampConverter() required this.createdAt});
 
   factory _$AttendanceModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$AttendanceModelImplFromJson(json);
 
   @override
-  final int id;
+  @JsonKey()
+  final String id;
+
+  /// 'pending' | 'present' | 'absent'
   @override
+  @JsonKey()
   final String status;
   @override
-  final int studentId;
+  @JsonKey()
+  final String studentId;
   @override
-  final int classeId;
+  @JsonKey()
+  final String courseId;
   @override
+  @JsonKey()
+  final String classeId;
+  @override
+  @JsonKey()
   final ClasseModel classe;
   @override
+  @TimestampConverter()
   final DateTime createdAt;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'AttendanceModel(id: $id, status: $status, studentId: $studentId, classeId: $classeId, classe: $classe, createdAt: $createdAt)';
+    return 'AttendanceModel(id: $id, status: $status, studentId: $studentId, courseId: $courseId, classeId: $classeId, classe: $classe, createdAt: $createdAt)';
   }
 
   @override
@@ -226,6 +244,7 @@ class _$AttendanceModelImpl
       ..add(DiagnosticsProperty('id', id))
       ..add(DiagnosticsProperty('status', status))
       ..add(DiagnosticsProperty('studentId', studentId))
+      ..add(DiagnosticsProperty('courseId', courseId))
       ..add(DiagnosticsProperty('classeId', classeId))
       ..add(DiagnosticsProperty('classe', classe))
       ..add(DiagnosticsProperty('createdAt', createdAt));
@@ -240,6 +259,8 @@ class _$AttendanceModelImpl
             (identical(other.status, status) || other.status == status) &&
             (identical(other.studentId, studentId) ||
                 other.studentId == studentId) &&
+            (identical(other.courseId, courseId) ||
+                other.courseId == courseId) &&
             (identical(other.classeId, classeId) ||
                 other.classeId == classeId) &&
             (identical(other.classe, classe) || other.classe == classe) &&
@@ -247,14 +268,12 @@ class _$AttendanceModelImpl
                 other.createdAt == createdAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, id, status, studentId, classeId, classe, createdAt);
+  int get hashCode => Object.hash(runtimeType, id, status, studentId, courseId,
+      classeId, classe, createdAt);
 
-  /// Create a copy of AttendanceModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AttendanceModelImplCopyWith<_$AttendanceModelImpl> get copyWith =>
@@ -271,33 +290,37 @@ class _$AttendanceModelImpl
 
 abstract class _AttendanceModel implements AttendanceModel {
   const factory _AttendanceModel(
-      {required final int id,
-      required final String status,
-      required final int studentId,
-      required final int classeId,
-      required final ClasseModel classe,
-      required final DateTime createdAt}) = _$AttendanceModelImpl;
+          {final String id,
+          final String status,
+          final String studentId,
+          final String courseId,
+          final String classeId,
+          final ClasseModel classe,
+          @TimestampConverter() required final DateTime createdAt}) =
+      _$AttendanceModelImpl;
 
   factory _AttendanceModel.fromJson(Map<String, dynamic> json) =
       _$AttendanceModelImpl.fromJson;
 
   @override
-  int get id;
+  String get id;
   @override
+
+  /// 'pending' | 'present' | 'absent'
   String get status;
   @override
-  int get studentId;
+  String get studentId;
   @override
-  int get classeId;
+  String get courseId;
+  @override
+  String get classeId;
   @override
   ClasseModel get classe;
   @override
+  @TimestampConverter()
   DateTime get createdAt;
-
-  /// Create a copy of AttendanceModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AttendanceModelImplCopyWith<_$AttendanceModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

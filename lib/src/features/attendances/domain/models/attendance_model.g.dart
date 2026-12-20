@@ -9,12 +9,15 @@ part of 'attendance_model.dart';
 _$AttendanceModelImpl _$$AttendanceModelImplFromJson(
         Map<String, dynamic> json) =>
     _$AttendanceModelImpl(
-      id: (json['id'] as num).toInt(),
-      status: json['status'] as String,
-      studentId: (json['studentId'] as num).toInt(),
-      classeId: (json['classeId'] as num).toInt(),
-      classe: ClasseModel.fromJson(json['classe'] as Map<String, dynamic>),
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      id: json['id'] as String? ?? '',
+      status: json['status'] as String? ?? 'pending',
+      studentId: json['studentId'] as String? ?? '',
+      courseId: json['courseId'] as String? ?? '',
+      classeId: json['classeId'] as String? ?? '',
+      classe: json['classe'] == null
+          ? const ClasseModel()
+          : ClasseModel.fromJson(json['classe'] as Map<String, dynamic>),
+      createdAt: const TimestampConverter().fromJson(json['createdAt']),
     );
 
 Map<String, dynamic> _$$AttendanceModelImplToJson(
@@ -23,7 +26,8 @@ Map<String, dynamic> _$$AttendanceModelImplToJson(
       'id': instance.id,
       'status': instance.status,
       'studentId': instance.studentId,
+      'courseId': instance.courseId,
       'classeId': instance.classeId,
       'classe': instance.classe,
-      'createdAt': instance.createdAt.toIso8601String(),
+      'createdAt': const TimestampConverter().toJson(instance.createdAt),
     };

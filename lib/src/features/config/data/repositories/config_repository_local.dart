@@ -1,5 +1,3 @@
-import 'package:transcriptapp/src/core/constants.dart';
-import 'package:transcriptapp/src/shared/datasources/dio_datasource.dart';
 import 'package:transcriptapp/src/utils/result.dart';
 
 import '../../domain/models/config_model.dart';
@@ -9,16 +7,13 @@ import 'config_repository.dart';
 class ConfigRepositoryLocal implements ConfigRepository {
   final ConfigCacheServices _configCacheServices;
 
-  ConfigRepositoryLocal(
-      {required ConfigCacheServices configCacheServices,
-      required DioDatasource dioClientService})
+  ConfigRepositoryLocal({required ConfigCacheServices configCacheServices})
       : _configCacheServices = configCacheServices;
 
   @override
   Future<Result<ConfigModel>> getConfig() async {
     try {
       final data = await _configCacheServices.getConfig();
-      AppConstants.updatedUserToken = data['token'];
       return Result.ok(ConfigModel.fromJson(data));
     } on Exception catch (e) {
       return Result.error(e);
@@ -28,13 +23,7 @@ class ConfigRepositoryLocal implements ConfigRepository {
   @override
   Future<Result<ConfigModel>> saveConfig() async {
     try {
-      const config = ConfigModel(
-        id: 1,
-        studentId: 0,
-        name: '',
-        token: '',
-        language: 'en',
-      );
+      const config = ConfigModel(id: 1, language: 'en');
       final data = await _configCacheServices.saveConfig(config.toJson());
       if (!data) {
         return Result.error(Exception('Failed to save item'));

@@ -1,0 +1,220 @@
+rules_version = '2';
+
+// Transcript — Firestore security rules.
+//
+// Roles live in users/{uid}.role: 'student' | 'teacher' | 'admin'.
+// Server-only data (scores, submitted answers, stats) is written exclusively by
+// Cloud Functions through the Admin SDK, which bypasses these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasProfile() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    // Inactive accounts lose every role-based permission.
+    function role() {
+      return hasProfile() && me().status == 'active' ? me().role : '';
+    }
+
+    function isStudentOf(courseId) {
+      return role() == 'student' && me().courseId == courseId;
+    }
+
+    // The student referenced by a staff-written record must belong to that record's course.
+    function studentInCourse(studentId, courseId) {
+      return studentId is string
+        && get(/databases/$(database)/documents/users/$(studentId)).data.courseId == courseId;
+    }
+
+    function validPhoto(photo) {
+      return photo is string && (photo == '' || photo.matches('^https://firebasestorage\\.googleapis\\.com/.*'));
+    }
+
+    function isAdmin() {
+      return role() == 'admin';
+    }
+
+    function isTeacher() {
+      return role() == 'teacher';
+    }
+
+    function isStaff() {
+      return isAdmin() || isTeacher();
+    }
+
+    function teachesCourse(courseId) {
+      return isTeacher()
+        && courseId is string
+        && get(/databases/$(database)/documents/courses/$(courseId)).data.teacherId == request.auth.uid;
+    }
+
+    // Admin anywhere, teacher only within a course they teach.
+    function canManageCourse(courseId) {
+      return isAdmin() || teachesCourse(courseId);
+    }
+
+    function isOwner(data) {
+      return signedIn() && data.studentId == request.auth.uid;
+    }
+
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // ---------- users ----------
+    match /users/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid)
+                  || isAdmin()
+                  || (resource.data.role == 'student' && teachesCourse(resource.data.courseId));
+
+      // Self sign-up: a student can only create their own profile, as a student.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'student'
+        && request.resource.data.status == 'active'
+        && request.resource.data.keys().hasOnly(['role', 'name', 'phone', 'photo', 'status', 'courseId', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 64
+        && request.resource.data.phone is string
+        // phone (digits only) must be the one behind the synthetic login e-mail
+        && request.auth.token.email == request.resource.data.phone + '@phone.transcript.ao'
+        && validPhoto(request.resource.data.photo)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.courseId is string
+        && exists(/databases/$(database)/documents/courses/$(request.resource.data.courseId));
+
+      // A user can edit their own display fields only (not role, phone, course or status).
+      allow update: if (signedIn() && request.auth.uid == uid && onlyChanges(['name', 'photo'])
+                        && validPhoto(request.resource.data.photo)
+                        && request.resource.data.name is string
+                        && request.resource.data.name.size() > 0
+                        && request.resource.data.name.size() <= 64)
+                    || isAdmin();
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- courses ----------
+    // Public catalogue (id, name, room) for the sign-up form, maintained by a Cloud Function.
+    match /courseCatalog/{courseId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /courses/{courseId} {
+      allow read: if isAdmin() || teachesCourse(courseId) || isStudentOf(courseId);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (teachesCourse(courseId) && onlyChanges(['name', 'room']));
+    }
+
+    // ---------- classes (lessons) ----------
+    match /classes/{classeId} {
+      allow read: if canManageCourse(resource.data.courseId) || isStudentOf(resource.data.courseId);
+      allow create: if canManageCourse(request.resource.data.courseId);
+      allow update: if canManageCourse(resource.data.courseId)
+                    && request.resource.data.courseId == resource.data.courseId;
+      allow delete: if canManageCourse(resource.data.courseId);
+    }
+
+    // ---------- exams ----------
+    function validExam(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 128
+        && data.status in ['pending', 'ongoing', 'finished']
+        && data.time is int && data.time > 0 && data.time <= 600
+        && (!('excludeFromAverage' in data) || data.excludeFromAverage is bool);
+    }
+
+    match /exams/{examId} {
+      allow read: if canManageCourse(resource.data.courseId) || isStudentOf(resource.data.courseId);
+      allow create: if canManageCourse(request.resource.data.courseId) && validExam(request.resource.data);
+      allow update: if canManageCourse(resource.data.courseId)
+                    && request.resource.data.courseId == resource.data.courseId
+                    && validExam(request.resource.data);
+      allow delete: if canManageCourse(resource.data.courseId);
+
+      // Questions carry the answer key (correctAnswerId): staff only.
+      // Students receive questions through the startTest function, without the key.
+      match /questions/{questionId} {
+        allow read, write: if canManageCourse(get(/databases/$(database)/documents/exams/$(examId)).data.courseId);
+      }
+    }
+
+    // ---------- tests (one per student per exam) ----------
+    // Created, scored and closed by Cloud Functions only.
+    match /tests/{testId} {
+      allow read: if isOwner(resource.data) || canManageCourse(resource.data.courseId);
+      allow write: if false;
+
+      match /answers/{questionId} {
+        // Corrections (they contain the answer key) only once the whole exam is closed.
+        allow read: if (isOwner(get(/databases/$(database)/documents/tests/$(testId)).data)
+                        && get(/databases/$(database)/documents/exams/$(get(/databases/$(database)/documents/tests/$(testId)).data.examId)).data.status == 'finished')
+                    || canManageCourse(get(/databases/$(database)/documents/tests/$(testId)).data.courseId);
+        allow write: if false;
+      }
+    }
+
+    // ---------- attendances ----------
+    match /attendances/{attendanceId} {
+      allow read: if isOwner(resource.data) || canManageCourse(resource.data.courseId);
+      allow create: if canManageCourse(request.resource.data.courseId)
+                    && studentInCourse(request.resource.data.studentId, request.resource.data.courseId)
+                    && request.resource.data.status in ['pending', 'present', 'absent'];
+      allow update: if canManageCourse(resource.data.courseId)
+                    && request.resource.data.courseId == resource.data.courseId
+                    && request.resource.data.studentId == resource.data.studentId
+                    && request.resource.data.status in ['pending', 'present', 'absent'];
+      allow delete: if canManageCourse(resource.data.courseId);
+    }
+
+    // ---------- daily points ----------
+    function validPoint(point) {
+      return point is int && point >= 0 && point <= 20;
+    }
+
+    match /dailypoints/{dailypointId} {
+      allow read: if isOwner(resource.data) || canManageCourse(resource.data.courseId);
+      allow create: if canManageCourse(request.resource.data.courseId)
+                    && studentInCourse(request.resource.data.studentId, request.resource.data.courseId)
+                    && validPoint(request.resource.data.point);
+      allow update: if canManageCourse(resource.data.courseId)
+                    && request.resource.data.courseId == resource.data.courseId
+                    && request.resource.data.studentId == resource.data.studentId
+                    && validPoint(request.resource.data.point);
+      allow delete: if canManageCourse(resource.data.courseId);
+    }
+
+    // ---------- notifications ----------
+    match /notifications/{notificationId} {
+      allow read: if isOwner(resource.data) || canManageCourse(resource.data.courseId);
+      // Students may only mark their own notification as read.
+      allow update: if (isOwner(resource.data) && onlyChanges(['state'])
+                        && request.resource.data.state in ['new', 'read'])
+                    || (canManageCourse(resource.data.courseId)
+                        && request.resource.data.courseId == resource.data.courseId
+                        && request.resource.data.studentId == resource.data.studentId);
+      allow create: if canManageCourse(request.resource.data.courseId)
+                    && studentInCourse(request.resource.data.studentId, request.resource.data.courseId)
+                    && request.resource.data.state == 'new';
+      allow delete: if canManageCourse(resource.data.courseId);
+    }
+
+    // ---------- stats (aggregates maintained by Cloud Functions) ----------
+    match /stats/{studentId} {
+      allow read: if (signedIn() && request.auth.uid == studentId) || canManageCourse(resource.data.courseId);
+      allow write: if false;
+    }
+  }
+}

@@ -20,20 +20,31 @@ TesteModel _$TesteModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$TesteModel {
-  int get id => throw _privateConstructorUsedError;
+  String get id => throw _privateConstructorUsedError;
+
+  /// 'pending' | 'ongoing' | 'finished' | 'missing'
   String get status => throw _privateConstructorUsedError;
   double get score => throw _privateConstructorUsedError;
   double get points => throw _privateConstructorUsedError;
+  String get examId => throw _privateConstructorUsedError;
+  String get courseId => throw _privateConstructorUsedError;
   ExamModel get exam => throw _privateConstructorUsedError;
-  int get studentId => throw _privateConstructorUsedError;
+  bool get excludeFromAverage => throw _privateConstructorUsedError;
+  String get studentId => throw _privateConstructorUsedError;
+  int get correctCount => throw _privateConstructorUsedError;
+  int get questionCount => throw _privateConstructorUsedError;
+
+  /// Set by `submitTest` when the time limit was exceeded.
+  bool get expired => throw _privateConstructorUsedError;
+  @NullableTimestampConverter()
+  DateTime? get startedAt => throw _privateConstructorUsedError;
+  @NullableTimestampConverter()
+  DateTime? get finishedAt => throw _privateConstructorUsedError;
+  @TimestampConverter()
   DateTime get createdAt => throw _privateConstructorUsedError;
 
-  /// Serializes this TesteModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of TesteModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $TesteModelCopyWith<TesteModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -45,13 +56,21 @@ abstract class $TesteModelCopyWith<$Res> {
       _$TesteModelCopyWithImpl<$Res, TesteModel>;
   @useResult
   $Res call(
-      {int id,
+      {String id,
       String status,
       double score,
       double points,
+      String examId,
+      String courseId,
       ExamModel exam,
-      int studentId,
-      DateTime createdAt});
+      bool excludeFromAverage,
+      String studentId,
+      int correctCount,
+      int questionCount,
+      bool expired,
+      @NullableTimestampConverter() DateTime? startedAt,
+      @NullableTimestampConverter() DateTime? finishedAt,
+      @TimestampConverter() DateTime createdAt});
 
   $ExamModelCopyWith<$Res> get exam;
 }
@@ -66,8 +85,6 @@ class _$TesteModelCopyWithImpl<$Res, $Val extends TesteModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of TesteModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -75,15 +92,23 @@ class _$TesteModelCopyWithImpl<$Res, $Val extends TesteModel>
     Object? status = null,
     Object? score = null,
     Object? points = null,
+    Object? examId = null,
+    Object? courseId = null,
     Object? exam = null,
+    Object? excludeFromAverage = null,
     Object? studentId = null,
+    Object? correctCount = null,
+    Object? questionCount = null,
+    Object? expired = null,
+    Object? startedAt = freezed,
+    Object? finishedAt = freezed,
     Object? createdAt = null,
   }) {
     return _then(_value.copyWith(
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       status: null == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -96,14 +121,46 @@ class _$TesteModelCopyWithImpl<$Res, $Val extends TesteModel>
           ? _value.points
           : points // ignore: cast_nullable_to_non_nullable
               as double,
+      examId: null == examId
+          ? _value.examId
+          : examId // ignore: cast_nullable_to_non_nullable
+              as String,
+      courseId: null == courseId
+          ? _value.courseId
+          : courseId // ignore: cast_nullable_to_non_nullable
+              as String,
       exam: null == exam
           ? _value.exam
           : exam // ignore: cast_nullable_to_non_nullable
               as ExamModel,
+      excludeFromAverage: null == excludeFromAverage
+          ? _value.excludeFromAverage
+          : excludeFromAverage // ignore: cast_nullable_to_non_nullable
+              as bool,
       studentId: null == studentId
           ? _value.studentId
           : studentId // ignore: cast_nullable_to_non_nullable
+              as String,
+      correctCount: null == correctCount
+          ? _value.correctCount
+          : correctCount // ignore: cast_nullable_to_non_nullable
               as int,
+      questionCount: null == questionCount
+          ? _value.questionCount
+          : questionCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      expired: null == expired
+          ? _value.expired
+          : expired // ignore: cast_nullable_to_non_nullable
+              as bool,
+      startedAt: freezed == startedAt
+          ? _value.startedAt
+          : startedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      finishedAt: freezed == finishedAt
+          ? _value.finishedAt
+          : finishedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -111,8 +168,6 @@ class _$TesteModelCopyWithImpl<$Res, $Val extends TesteModel>
     ) as $Val);
   }
 
-  /// Create a copy of TesteModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ExamModelCopyWith<$Res> get exam {
@@ -131,13 +186,21 @@ abstract class _$$TesteModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {int id,
+      {String id,
       String status,
       double score,
       double points,
+      String examId,
+      String courseId,
       ExamModel exam,
-      int studentId,
-      DateTime createdAt});
+      bool excludeFromAverage,
+      String studentId,
+      int correctCount,
+      int questionCount,
+      bool expired,
+      @NullableTimestampConverter() DateTime? startedAt,
+      @NullableTimestampConverter() DateTime? finishedAt,
+      @TimestampConverter() DateTime createdAt});
 
   @override
   $ExamModelCopyWith<$Res> get exam;
@@ -151,8 +214,6 @@ class __$$TesteModelImplCopyWithImpl<$Res>
       _$TesteModelImpl _value, $Res Function(_$TesteModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of TesteModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -160,15 +221,23 @@ class __$$TesteModelImplCopyWithImpl<$Res>
     Object? status = null,
     Object? score = null,
     Object? points = null,
+    Object? examId = null,
+    Object? courseId = null,
     Object? exam = null,
+    Object? excludeFromAverage = null,
     Object? studentId = null,
+    Object? correctCount = null,
+    Object? questionCount = null,
+    Object? expired = null,
+    Object? startedAt = freezed,
+    Object? finishedAt = freezed,
     Object? createdAt = null,
   }) {
     return _then(_$TesteModelImpl(
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       status: null == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -181,14 +250,46 @@ class __$$TesteModelImplCopyWithImpl<$Res>
           ? _value.points
           : points // ignore: cast_nullable_to_non_nullable
               as double,
+      examId: null == examId
+          ? _value.examId
+          : examId // ignore: cast_nullable_to_non_nullable
+              as String,
+      courseId: null == courseId
+          ? _value.courseId
+          : courseId // ignore: cast_nullable_to_non_nullable
+              as String,
       exam: null == exam
           ? _value.exam
           : exam // ignore: cast_nullable_to_non_nullable
               as ExamModel,
+      excludeFromAverage: null == excludeFromAverage
+          ? _value.excludeFromAverage
+          : excludeFromAverage // ignore: cast_nullable_to_non_nullable
+              as bool,
       studentId: null == studentId
           ? _value.studentId
           : studentId // ignore: cast_nullable_to_non_nullable
+              as String,
+      correctCount: null == correctCount
+          ? _value.correctCount
+          : correctCount // ignore: cast_nullable_to_non_nullable
               as int,
+      questionCount: null == questionCount
+          ? _value.questionCount
+          : questionCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      expired: null == expired
+          ? _value.expired
+          : expired // ignore: cast_nullable_to_non_nullable
+              as bool,
+      startedAt: freezed == startedAt
+          ? _value.startedAt
+          : startedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      finishedAt: freezed == finishedAt
+          ? _value.finishedAt
+          : finishedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -199,37 +300,80 @@ class __$$TesteModelImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$TesteModelImpl with DiagnosticableTreeMixin implements _TesteModel {
+class _$TesteModelImpl extends _TesteModel with DiagnosticableTreeMixin {
   const _$TesteModelImpl(
-      {required this.id,
-      required this.status,
-      required this.score,
-      required this.points,
+      {this.id = '',
+      this.status = 'pending',
+      this.score = 0,
+      this.points = 0,
+      this.examId = '',
+      this.courseId = '',
       required this.exam,
-      required this.studentId,
-      required this.createdAt});
+      this.excludeFromAverage = false,
+      this.studentId = '',
+      this.correctCount = 0,
+      this.questionCount = 0,
+      this.expired = false,
+      @NullableTimestampConverter() this.startedAt,
+      @NullableTimestampConverter() this.finishedAt,
+      @TimestampConverter() required this.createdAt})
+      : super._();
 
   factory _$TesteModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$TesteModelImplFromJson(json);
 
   @override
-  final int id;
+  @JsonKey()
+  final String id;
+
+  /// 'pending' | 'ongoing' | 'finished' | 'missing'
   @override
+  @JsonKey()
   final String status;
   @override
+  @JsonKey()
   final double score;
   @override
+  @JsonKey()
   final double points;
+  @override
+  @JsonKey()
+  final String examId;
+  @override
+  @JsonKey()
+  final String courseId;
   @override
   final ExamModel exam;
   @override
-  final int studentId;
+  @JsonKey()
+  final bool excludeFromAverage;
   @override
+  @JsonKey()
+  final String studentId;
+  @override
+  @JsonKey()
+  final int correctCount;
+  @override
+  @JsonKey()
+  final int questionCount;
+
+  /// Set by `submitTest` when the time limit was exceeded.
+  @override
+  @JsonKey()
+  final bool expired;
+  @override
+  @NullableTimestampConverter()
+  final DateTime? startedAt;
+  @override
+  @NullableTimestampConverter()
+  final DateTime? finishedAt;
+  @override
+  @TimestampConverter()
   final DateTime createdAt;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'TesteModel(id: $id, status: $status, score: $score, points: $points, exam: $exam, studentId: $studentId, createdAt: $createdAt)';
+    return 'TesteModel(id: $id, status: $status, score: $score, points: $points, examId: $examId, courseId: $courseId, exam: $exam, excludeFromAverage: $excludeFromAverage, studentId: $studentId, correctCount: $correctCount, questionCount: $questionCount, expired: $expired, startedAt: $startedAt, finishedAt: $finishedAt, createdAt: $createdAt)';
   }
 
   @override
@@ -241,8 +385,16 @@ class _$TesteModelImpl with DiagnosticableTreeMixin implements _TesteModel {
       ..add(DiagnosticsProperty('status', status))
       ..add(DiagnosticsProperty('score', score))
       ..add(DiagnosticsProperty('points', points))
+      ..add(DiagnosticsProperty('examId', examId))
+      ..add(DiagnosticsProperty('courseId', courseId))
       ..add(DiagnosticsProperty('exam', exam))
+      ..add(DiagnosticsProperty('excludeFromAverage', excludeFromAverage))
       ..add(DiagnosticsProperty('studentId', studentId))
+      ..add(DiagnosticsProperty('correctCount', correctCount))
+      ..add(DiagnosticsProperty('questionCount', questionCount))
+      ..add(DiagnosticsProperty('expired', expired))
+      ..add(DiagnosticsProperty('startedAt', startedAt))
+      ..add(DiagnosticsProperty('finishedAt', finishedAt))
       ..add(DiagnosticsProperty('createdAt', createdAt));
   }
 
@@ -255,21 +407,48 @@ class _$TesteModelImpl with DiagnosticableTreeMixin implements _TesteModel {
             (identical(other.status, status) || other.status == status) &&
             (identical(other.score, score) || other.score == score) &&
             (identical(other.points, points) || other.points == points) &&
+            (identical(other.examId, examId) || other.examId == examId) &&
+            (identical(other.courseId, courseId) ||
+                other.courseId == courseId) &&
             (identical(other.exam, exam) || other.exam == exam) &&
+            (identical(other.excludeFromAverage, excludeFromAverage) ||
+                other.excludeFromAverage == excludeFromAverage) &&
             (identical(other.studentId, studentId) ||
                 other.studentId == studentId) &&
+            (identical(other.correctCount, correctCount) ||
+                other.correctCount == correctCount) &&
+            (identical(other.questionCount, questionCount) ||
+                other.questionCount == questionCount) &&
+            (identical(other.expired, expired) || other.expired == expired) &&
+            (identical(other.startedAt, startedAt) ||
+                other.startedAt == startedAt) &&
+            (identical(other.finishedAt, finishedAt) ||
+                other.finishedAt == finishedAt) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
-      runtimeType, id, status, score, points, exam, studentId, createdAt);
+      runtimeType,
+      id,
+      status,
+      score,
+      points,
+      examId,
+      courseId,
+      exam,
+      excludeFromAverage,
+      studentId,
+      correctCount,
+      questionCount,
+      expired,
+      startedAt,
+      finishedAt,
+      createdAt);
 
-  /// Create a copy of TesteModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$TesteModelImplCopyWith<_$TesteModelImpl> get copyWith =>
@@ -283,38 +462,68 @@ class _$TesteModelImpl with DiagnosticableTreeMixin implements _TesteModel {
   }
 }
 
-abstract class _TesteModel implements TesteModel {
+abstract class _TesteModel extends TesteModel {
   const factory _TesteModel(
-      {required final int id,
-      required final String status,
-      required final double score,
-      required final double points,
-      required final ExamModel exam,
-      required final int studentId,
-      required final DateTime createdAt}) = _$TesteModelImpl;
+          {final String id,
+          final String status,
+          final double score,
+          final double points,
+          final String examId,
+          final String courseId,
+          required final ExamModel exam,
+          final bool excludeFromAverage,
+          final String studentId,
+          final int correctCount,
+          final int questionCount,
+          final bool expired,
+          @NullableTimestampConverter() final DateTime? startedAt,
+          @NullableTimestampConverter() final DateTime? finishedAt,
+          @TimestampConverter() required final DateTime createdAt}) =
+      _$TesteModelImpl;
+  const _TesteModel._() : super._();
 
   factory _TesteModel.fromJson(Map<String, dynamic> json) =
       _$TesteModelImpl.fromJson;
 
   @override
-  int get id;
+  String get id;
   @override
+
+  /// 'pending' | 'ongoing' | 'finished' | 'missing'
   String get status;
   @override
   double get score;
   @override
   double get points;
   @override
+  String get examId;
+  @override
+  String get courseId;
+  @override
   ExamModel get exam;
   @override
-  int get studentId;
+  bool get excludeFromAverage;
   @override
-  DateTime get createdAt;
+  String get studentId;
+  @override
+  int get correctCount;
+  @override
+  int get questionCount;
+  @override
 
-  /// Create a copy of TesteModel
-  /// with the given fields replaced by the non-null parameter values.
+  /// Set by `submitTest` when the time limit was exceeded.
+  bool get expired;
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @NullableTimestampConverter()
+  DateTime? get startedAt;
+  @override
+  @NullableTimestampConverter()
+  DateTime? get finishedAt;
+  @override
+  @TimestampConverter()
+  DateTime get createdAt;
+  @override
+  @JsonKey(ignore: true)
   _$$TesteModelImplCopyWith<_$TesteModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

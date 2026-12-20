@@ -1,91 +1,36 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:transcriptapp/src/features/config/ui/view_models/config_view_model.dart';
-import 'package:transcriptapp/src/shared/datasources/dio_datasource.dart';
-import 'package:transcriptapp/src/shared/datasources/sharedpref_datasource.dart';
-import 'package:transcriptapp/src/shared/repositories/crud_repository_cached.dart';
+import 'package:transcriptapp/src/core/dependency.dart';
+import 'package:transcriptapp/src/features/auth/ui/view_models/session_view_model.dart';
 import 'package:transcriptapp/src/utils/result.dart';
 
+import '../../data/repositories/notifications_repository.dart';
 import '../../domain/models/notification_model.dart';
 
 part 'notifications_view_model.g.dart';
 
-class _NotificationsRepository
-    extends CrudRepositoryCached<NotificationModel> {
-  _NotificationsRepository()
-      : super(
-          remoteDatasource: DioDatasource(),
-          localDatasource: SharedPrefDatasource(),
-          table: 'notifications',
-          fromJson: NotificationModel.fromJson,
-        );
+/// All notifications of the signed-in student, newest first (live).
+@riverpod
+Stream<List<NotificationModel>> getAllNotificationsViewModel(Ref ref) {
+  final studentId = requireUid(ref);
+  return getIt<NotificationsRepository>().watchNotifications(studentId);
 }
 
-
+/// Unread notifications count for the home badge (live).
 @riverpod
-Future<List<NotificationModel>> getAllNotificationsViewModel(Ref ref) async {
-  final repository = _NotificationsRepository();
-  final studentId = ref.watch(configViewModelProvider).value!.studentId;
-  final result = await repository.customGetItems({
-    'student': studentId,
-    'state': 'new',
-  });
-  ();
-  switch (result) {
-    case Error<List<NotificationModel>>():
-      throw Exception(result.error);
-    case Ok<List<NotificationModel>>():
-  }
-  return result.value;
+Stream<int> unreadNotificationsCount(Ref ref) {
+  final studentId = ref.watch(currentUidProvider);
+  if (studentId == null) return Stream.value(0);
+  return getIt<NotificationsRepository>().watchUnreadCount(studentId);
 }
 
 @riverpod
-Future<NotificationModel> getNotificationViewModel(Ref ref, int id) async {
-  final repository = _NotificationsRepository();
-  final result = await repository.getItem(id);
-  switch (result) {
-    case Error<NotificationModel>():
-      throw Exception(result.error);
-    case Ok<NotificationModel>():
-  }
-  return result.value;
-}
+class NotificationsViewModel extends _$NotificationsViewModel {
+  @override
+  FutureOr<void> build() {}
 
-@riverpod
-Future<NotificationModel> deleteNotificationViewModel(Ref ref, int id) async {
-  final repository = _NotificationsRepository();
-  final result = await repository.deleteItem(id);
-  switch (result) {
-    case Error<NotificationModel>():
-      throw Exception(result.error);
-    case Ok<NotificationModel>():
+  Future<Result<void>> markAsRead(NotificationModel notification) async {
+    if (!notification.isNew) return const Result.ok(null);
+    return getIt<NotificationsRepository>().markAsRead(notification.id);
   }
-  return result.value;
-}
-
-@riverpod
-Future<NotificationModel> createNotificationViewModel(
-    Ref ref, NotificationModel notification) async {
-  final repository = _NotificationsRepository();
-  final result = await repository.createItem(notification);
-  switch (result) {
-    case Error<NotificationModel>():
-      throw Exception(result.error);
-    case Ok<NotificationModel>():
-  }
-  return result.value;
-}
-
-@riverpod
-Future<NotificationModel> updateNotificationViewModel(
-    Ref ref, NotificationModel notification) async {
-  final repository = _NotificationsRepository();
-  final result = await repository.updateItem(
-      id: notification.id, json: notification.toJson());
-  switch (result) {
-    case Error<NotificationModel>():
-      throw Exception(result.error);
-    case Ok<NotificationModel>():
-  }
-  return result.value;
 }

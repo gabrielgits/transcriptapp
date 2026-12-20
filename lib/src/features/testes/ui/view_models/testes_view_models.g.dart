@@ -7,7 +7,7 @@ part of 'testes_view_models.dart';
 // **************************************************************************
 
 String _$getAllTestesViewModelHash() =>
-    r'7160e40fe782c4fc5e26f63fe8be7c436f29b2b8';
+    r'2316d208b0df20e208b89ef34e82f28062887872';
 
 /// See also [getAllTestesViewModel].
 @ProviderFor(getAllTestesViewModel)
@@ -22,12 +22,10 @@ final getAllTestesViewModelProvider =
   allTransitiveDependencies: null,
 );
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
 typedef GetAllTestesViewModelRef
     = AutoDisposeFutureProviderRef<List<TesteModel>>;
 String _$getReportTestesViewModelHash() =>
-    r'1a2aed274bee231e46c90e518f7a96a1b01576b8';
+    r'06264122c8c0703ebfdda3fa8f4c75a6ff950e85';
 
 /// See also [getReportTestesViewModel].
 @ProviderFor(getReportTestesViewModel)
@@ -42,12 +40,10 @@ final getReportTestesViewModelProvider =
   allTransitiveDependencies: null,
 );
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
 typedef GetReportTestesViewModelRef
     = AutoDisposeFutureProviderRef<TesteReportModel>;
 String _$startTesteViewModelHash() =>
-    r'81c9816bc3c724e07d8ae243ab22db5dea9245c8';
+    r'eb1cfcd53464dfdd2408196c9525f2b7ab5398f5';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -70,19 +66,26 @@ class _SystemHash {
   }
 }
 
-/// See also [startTesteViewModel].
+/// Calls `startTest` once per screen visit (questions + countdown data).
+///
+/// Copied from [startTesteViewModel].
 @ProviderFor(startTesteViewModel)
 const startTesteViewModelProvider = StartTesteViewModelFamily();
 
-/// See also [startTesteViewModel].
-class StartTesteViewModelFamily
-    extends Family<AsyncValue<List<QuestionModel>>> {
-  /// See also [startTesteViewModel].
+/// Calls `startTest` once per screen visit (questions + countdown data).
+///
+/// Copied from [startTesteViewModel].
+class StartTesteViewModelFamily extends Family<AsyncValue<TestePlayModel>> {
+  /// Calls `startTest` once per screen visit (questions + countdown data).
+  ///
+  /// Copied from [startTesteViewModel].
   const StartTesteViewModelFamily();
 
-  /// See also [startTesteViewModel].
+  /// Calls `startTest` once per screen visit (questions + countdown data).
+  ///
+  /// Copied from [startTesteViewModel].
   StartTesteViewModelProvider call({
-    required int testeId,
+    required String testeId,
   }) {
     return StartTesteViewModelProvider(
       testeId: testeId,
@@ -113,12 +116,16 @@ class StartTesteViewModelFamily
   String? get name => r'startTesteViewModelProvider';
 }
 
-/// See also [startTesteViewModel].
+/// Calls `startTest` once per screen visit (questions + countdown data).
+///
+/// Copied from [startTesteViewModel].
 class StartTesteViewModelProvider
-    extends AutoDisposeFutureProvider<List<QuestionModel>> {
-  /// See also [startTesteViewModel].
+    extends AutoDisposeFutureProvider<TestePlayModel> {
+  /// Calls `startTest` once per screen visit (questions + countdown data).
+  ///
+  /// Copied from [startTesteViewModel].
   StartTesteViewModelProvider({
-    required int testeId,
+    required String testeId,
   }) : this._internal(
           (ref) => startTesteViewModel(
             ref as StartTesteViewModelRef,
@@ -146,12 +153,11 @@ class StartTesteViewModelProvider
     required this.testeId,
   }) : super.internal();
 
-  final int testeId;
+  final String testeId;
 
   @override
   Override overrideWith(
-    FutureOr<List<QuestionModel>> Function(StartTesteViewModelRef provider)
-        create,
+    FutureOr<TestePlayModel> Function(StartTesteViewModelRef provider) create,
   ) {
     return ProviderOverride(
       origin: this,
@@ -168,7 +174,7 @@ class StartTesteViewModelProvider
   }
 
   @override
-  AutoDisposeFutureProviderElement<List<QuestionModel>> createElement() {
+  AutoDisposeFutureProviderElement<TestePlayModel> createElement() {
     return _StartTesteViewModelProviderElement(this);
   }
 
@@ -186,24 +192,168 @@ class StartTesteViewModelProvider
   }
 }
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin StartTesteViewModelRef
-    on AutoDisposeFutureProviderRef<List<QuestionModel>> {
+mixin StartTesteViewModelRef on AutoDisposeFutureProviderRef<TestePlayModel> {
   /// The parameter `testeId` of this provider.
-  int get testeId;
+  String get testeId;
 }
 
 class _StartTesteViewModelProviderElement
-    extends AutoDisposeFutureProviderElement<List<QuestionModel>>
+    extends AutoDisposeFutureProviderElement<TestePlayModel>
     with StartTesteViewModelRef {
   _StartTesteViewModelProviderElement(super.provider);
 
   @override
-  int get testeId => (origin as StartTesteViewModelProvider).testeId;
+  String get testeId => (origin as StartTesteViewModelProvider).testeId;
 }
 
-String _$testesViewModelHash() => r'b2d09fd408a45134cc1d43a56ffbd9c2eb7f588f';
+String _$studentAnswersViewModelHash() =>
+    r'af35e7048cd5512cee1e517cda0b260795e1a776';
+
+/// Corrected answers; fails with `permission-denied` until the exam is closed.
+///
+/// Copied from [studentAnswersViewModel].
+@ProviderFor(studentAnswersViewModel)
+const studentAnswersViewModelProvider = StudentAnswersViewModelFamily();
+
+/// Corrected answers; fails with `permission-denied` until the exam is closed.
+///
+/// Copied from [studentAnswersViewModel].
+class StudentAnswersViewModelFamily
+    extends Family<AsyncValue<List<StudentAnswerModel>>> {
+  /// Corrected answers; fails with `permission-denied` until the exam is closed.
+  ///
+  /// Copied from [studentAnswersViewModel].
+  const StudentAnswersViewModelFamily();
+
+  /// Corrected answers; fails with `permission-denied` until the exam is closed.
+  ///
+  /// Copied from [studentAnswersViewModel].
+  StudentAnswersViewModelProvider call({
+    required String testeId,
+  }) {
+    return StudentAnswersViewModelProvider(
+      testeId: testeId,
+    );
+  }
+
+  @override
+  StudentAnswersViewModelProvider getProviderOverride(
+    covariant StudentAnswersViewModelProvider provider,
+  ) {
+    return call(
+      testeId: provider.testeId,
+    );
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'studentAnswersViewModelProvider';
+}
+
+/// Corrected answers; fails with `permission-denied` until the exam is closed.
+///
+/// Copied from [studentAnswersViewModel].
+class StudentAnswersViewModelProvider
+    extends AutoDisposeFutureProvider<List<StudentAnswerModel>> {
+  /// Corrected answers; fails with `permission-denied` until the exam is closed.
+  ///
+  /// Copied from [studentAnswersViewModel].
+  StudentAnswersViewModelProvider({
+    required String testeId,
+  }) : this._internal(
+          (ref) => studentAnswersViewModel(
+            ref as StudentAnswersViewModelRef,
+            testeId: testeId,
+          ),
+          from: studentAnswersViewModelProvider,
+          name: r'studentAnswersViewModelProvider',
+          debugGetCreateSourceHash:
+              const bool.fromEnvironment('dart.vm.product')
+                  ? null
+                  : _$studentAnswersViewModelHash,
+          dependencies: StudentAnswersViewModelFamily._dependencies,
+          allTransitiveDependencies:
+              StudentAnswersViewModelFamily._allTransitiveDependencies,
+          testeId: testeId,
+        );
+
+  StudentAnswersViewModelProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.testeId,
+  }) : super.internal();
+
+  final String testeId;
+
+  @override
+  Override overrideWith(
+    FutureOr<List<StudentAnswerModel>> Function(
+            StudentAnswersViewModelRef provider)
+        create,
+  ) {
+    return ProviderOverride(
+      origin: this,
+      override: StudentAnswersViewModelProvider._internal(
+        (ref) => create(ref as StudentAnswersViewModelRef),
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        testeId: testeId,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeFutureProviderElement<List<StudentAnswerModel>> createElement() {
+    return _StudentAnswersViewModelProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is StudentAnswersViewModelProvider && other.testeId == testeId;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, testeId.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+mixin StudentAnswersViewModelRef
+    on AutoDisposeFutureProviderRef<List<StudentAnswerModel>> {
+  /// The parameter `testeId` of this provider.
+  String get testeId;
+}
+
+class _StudentAnswersViewModelProviderElement
+    extends AutoDisposeFutureProviderElement<List<StudentAnswerModel>>
+    with StudentAnswersViewModelRef {
+  _StudentAnswersViewModelProviderElement(super.provider);
+
+  @override
+  String get testeId => (origin as StudentAnswersViewModelProvider).testeId;
+}
+
+String _$testesViewModelHash() => r'3994e0cbbfaf3c65bf9ecc1e970f5e3706f8827d';
 
 /// See also [TestesViewModel].
 @ProviderFor(TestesViewModel)
@@ -220,4 +370,4 @@ final testesViewModelProvider =
 
 typedef _$TestesViewModel = AutoDisposeAsyncNotifier<void>;
 // ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member

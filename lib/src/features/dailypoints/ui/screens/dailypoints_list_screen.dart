@@ -62,7 +62,7 @@ class DailypointsListScreen extends ConsumerWidget {
                         AssetImage('assets/images/icons/app_icon.png'),
                   ),
                   title: Text(
-                    "${tr('dailypoints.classeNumber')} : ${dailypoint.classeId}",
+                    dailypoint.classe.summary.isEmpty ? tr('dailypoints.classeNumber') : dailypoint.classe.summary,
                     style: TextStyle(
                        color: Theme.of(context).colorScheme.surface,
                     ),

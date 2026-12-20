@@ -21,17 +21,10 @@ ConfigModel _$ConfigModelFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$ConfigModel {
   int get id => throw _privateConstructorUsedError;
-  String get name => throw _privateConstructorUsedError;
-  int get studentId => throw _privateConstructorUsedError;
-  String get token => throw _privateConstructorUsedError;
   String get language => throw _privateConstructorUsedError;
 
-  /// Serializes this ConfigModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ConfigModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ConfigModelCopyWith<ConfigModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -42,8 +35,7 @@ abstract class $ConfigModelCopyWith<$Res> {
           ConfigModel value, $Res Function(ConfigModel) then) =
       _$ConfigModelCopyWithImpl<$Res, ConfigModel>;
   @useResult
-  $Res call(
-      {int id, String name, int studentId, String token, String language});
+  $Res call({int id, String language});
 }
 
 /// @nodoc
@@ -56,15 +48,10 @@ class _$ConfigModelCopyWithImpl<$Res, $Val extends ConfigModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ConfigModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
-    Object? name = null,
-    Object? studentId = null,
-    Object? token = null,
     Object? language = null,
   }) {
     return _then(_value.copyWith(
@@ -72,18 +59,6 @@ class _$ConfigModelCopyWithImpl<$Res, $Val extends ConfigModel>
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
               as int,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      studentId: null == studentId
-          ? _value.studentId
-          : studentId // ignore: cast_nullable_to_non_nullable
-              as int,
-      token: null == token
-          ? _value.token
-          : token // ignore: cast_nullable_to_non_nullable
-              as String,
       language: null == language
           ? _value.language
           : language // ignore: cast_nullable_to_non_nullable
@@ -100,8 +75,7 @@ abstract class _$$ConfigModelImplCopyWith<$Res>
       __$$ConfigModelImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call(
-      {int id, String name, int studentId, String token, String language});
+  $Res call({int id, String language});
 }
 
 /// @nodoc
@@ -112,15 +86,10 @@ class __$$ConfigModelImplCopyWithImpl<$Res>
       _$ConfigModelImpl _value, $Res Function(_$ConfigModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ConfigModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
-    Object? name = null,
-    Object? studentId = null,
-    Object? token = null,
     Object? language = null,
   }) {
     return _then(_$ConfigModelImpl(
@@ -128,18 +97,6 @@ class __$$ConfigModelImplCopyWithImpl<$Res>
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
               as int,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      studentId: null == studentId
-          ? _value.studentId
-          : studentId // ignore: cast_nullable_to_non_nullable
-              as int,
-      token: null == token
-          ? _value.token
-          : token // ignore: cast_nullable_to_non_nullable
-              as String,
       language: null == language
           ? _value.language
           : language // ignore: cast_nullable_to_non_nullable
@@ -151,30 +108,21 @@ class __$$ConfigModelImplCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$ConfigModelImpl with DiagnosticableTreeMixin implements _ConfigModel {
-  const _$ConfigModelImpl(
-      {required this.id,
-      required this.name,
-      required this.studentId,
-      required this.token,
-      required this.language});
+  const _$ConfigModelImpl({this.id = 0, this.language = ''});
 
   factory _$ConfigModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$ConfigModelImplFromJson(json);
 
   @override
+  @JsonKey()
   final int id;
   @override
-  final String name;
-  @override
-  final int studentId;
-  @override
-  final String token;
-  @override
+  @JsonKey()
   final String language;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'ConfigModel(id: $id, name: $name, studentId: $studentId, token: $token, language: $language)';
+    return 'ConfigModel(id: $id, language: $language)';
   }
 
   @override
@@ -183,9 +131,6 @@ class _$ConfigModelImpl with DiagnosticableTreeMixin implements _ConfigModel {
     properties
       ..add(DiagnosticsProperty('type', 'ConfigModel'))
       ..add(DiagnosticsProperty('id', id))
-      ..add(DiagnosticsProperty('name', name))
-      ..add(DiagnosticsProperty('studentId', studentId))
-      ..add(DiagnosticsProperty('token', token))
       ..add(DiagnosticsProperty('language', language));
   }
 
@@ -195,22 +140,15 @@ class _$ConfigModelImpl with DiagnosticableTreeMixin implements _ConfigModel {
         (other.runtimeType == runtimeType &&
             other is _$ConfigModelImpl &&
             (identical(other.id, id) || other.id == id) &&
-            (identical(other.name, name) || other.name == name) &&
-            (identical(other.studentId, studentId) ||
-                other.studentId == studentId) &&
-            (identical(other.token, token) || other.token == token) &&
             (identical(other.language, language) ||
                 other.language == language));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, name, studentId, token, language);
+  int get hashCode => Object.hash(runtimeType, id, language);
 
-  /// Create a copy of ConfigModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ConfigModelImplCopyWith<_$ConfigModelImpl> get copyWith =>
@@ -225,12 +163,8 @@ class _$ConfigModelImpl with DiagnosticableTreeMixin implements _ConfigModel {
 }
 
 abstract class _ConfigModel implements ConfigModel {
-  const factory _ConfigModel(
-      {required final int id,
-      required final String name,
-      required final int studentId,
-      required final String token,
-      required final String language}) = _$ConfigModelImpl;
+  const factory _ConfigModel({final int id, final String language}) =
+      _$ConfigModelImpl;
 
   factory _ConfigModel.fromJson(Map<String, dynamic> json) =
       _$ConfigModelImpl.fromJson;
@@ -238,18 +172,9 @@ abstract class _ConfigModel implements ConfigModel {
   @override
   int get id;
   @override
-  String get name;
-  @override
-  int get studentId;
-  @override
-  String get token;
-  @override
   String get language;
-
-  /// Create a copy of ConfigModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ConfigModelImplCopyWith<_$ConfigModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

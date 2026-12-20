@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "564676306126",
+    "project_id": "transcript-app-gv",
+    "storage_bucket": "transcript-app-gv.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:564676306126:android:3fe747395eadb5fa1b1c9f",
+        "android_client_info": {
+          "package_name": "ao.gabrielvieira.transcriptapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJ9iuetBns8p_BJRG411vwub4z8H6moF0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

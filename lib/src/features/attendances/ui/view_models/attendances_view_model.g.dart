@@ -7,7 +7,7 @@ part of 'attendances_view_model.dart';
 // **************************************************************************
 
 String _$getAllAttendancesViewModelHash() =>
-    r'17d9c85980c1b5501d7317c49c088196207b7126';
+    r'05c5e37ac080b76aed0f9ece9eb181e8074f4dde';
 
 /// See also [getAllAttendancesViewModel].
 @ProviderFor(getAllAttendancesViewModel)
@@ -22,12 +22,10 @@ final getAllAttendancesViewModelProvider =
   allTransitiveDependencies: null,
 );
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
 typedef GetAllAttendancesViewModelRef
     = AutoDisposeFutureProviderRef<List<AttendanceModel>>;
 String _$getReportAttendancesViewModelHash() =>
-    r'59d16ecab4785d9c9d5c8639d2163a88414abb73';
+    r'bcfcc53589160adaff340e07f1088f579e18f530';
 
 /// See also [getReportAttendancesViewModel].
 @ProviderFor(getReportAttendancesViewModel)
@@ -42,9 +40,7 @@ final getReportAttendancesViewModelProvider =
   allTransitiveDependencies: null,
 );
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
 typedef GetReportAttendancesViewModelRef
     = AutoDisposeFutureProviderRef<AttendanceReportModel>;
 // ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member

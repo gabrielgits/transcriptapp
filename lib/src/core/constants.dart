@@ -10,14 +10,10 @@ class AppConstants {
   static const suporteEmail = 'gabriel.vieira24@outlook.com';
   static const suporteLink = 'https://github.com/gabrielgits';
 
-  //url
-  static const url = debug ?  'http://10.0.2.2:8000' : 'https://stranscript.online';
-  static const urlStorage = '$url/storage/';
-  static const urlApi = '$url/api/v1';
+  // firebase
+  static const firebaseRegion = 'europe-west1';
+  static const useEmulators = bool.fromEnvironment('USE_EMULATORS');
 
-  // keys
-  static const keyApi = 'binary';
-
-  static var updatedUserToken = '';
-  
+  /// Number of closed tests shown on the home report.
+  static const lastTestesLimit = 3;
 }

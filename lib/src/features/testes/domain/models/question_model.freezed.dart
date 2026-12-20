@@ -20,19 +20,14 @@ QuestionModel _$QuestionModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$QuestionModel {
-  int get id => throw _privateConstructorUsedError;
+  String get id => throw _privateConstructorUsedError;
   String get question => throw _privateConstructorUsedError;
-  String get correctLine => throw _privateConstructorUsedError;
+  String get examId => throw _privateConstructorUsedError;
+  int get order => throw _privateConstructorUsedError;
   List<AnswerModel> get answers => throw _privateConstructorUsedError;
-  int get examId => throw _privateConstructorUsedError;
-  int get answerId => throw _privateConstructorUsedError;
 
-  /// Serializes this QuestionModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of QuestionModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $QuestionModelCopyWith<QuestionModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -44,12 +39,11 @@ abstract class $QuestionModelCopyWith<$Res> {
       _$QuestionModelCopyWithImpl<$Res, QuestionModel>;
   @useResult
   $Res call(
-      {int id,
+      {String id,
       String question,
-      String correctLine,
-      List<AnswerModel> answers,
-      int examId,
-      int answerId});
+      String examId,
+      int order,
+      List<AnswerModel> answers});
 }
 
 /// @nodoc
@@ -62,43 +56,36 @@ class _$QuestionModelCopyWithImpl<$Res, $Val extends QuestionModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of QuestionModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
     Object? question = null,
-    Object? correctLine = null,
-    Object? answers = null,
     Object? examId = null,
-    Object? answerId = null,
+    Object? order = null,
+    Object? answers = null,
   }) {
     return _then(_value.copyWith(
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       question: null == question
           ? _value.question
           : question // ignore: cast_nullable_to_non_nullable
               as String,
-      correctLine: null == correctLine
-          ? _value.correctLine
-          : correctLine // ignore: cast_nullable_to_non_nullable
+      examId: null == examId
+          ? _value.examId
+          : examId // ignore: cast_nullable_to_non_nullable
               as String,
+      order: null == order
+          ? _value.order
+          : order // ignore: cast_nullable_to_non_nullable
+              as int,
       answers: null == answers
           ? _value.answers
           : answers // ignore: cast_nullable_to_non_nullable
               as List<AnswerModel>,
-      examId: null == examId
-          ? _value.examId
-          : examId // ignore: cast_nullable_to_non_nullable
-              as int,
-      answerId: null == answerId
-          ? _value.answerId
-          : answerId // ignore: cast_nullable_to_non_nullable
-              as int,
     ) as $Val);
   }
 }
@@ -112,12 +99,11 @@ abstract class _$$QuestionModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {int id,
+      {String id,
       String question,
-      String correctLine,
-      List<AnswerModel> answers,
-      int examId,
-      int answerId});
+      String examId,
+      int order,
+      List<AnswerModel> answers});
 }
 
 /// @nodoc
@@ -128,43 +114,36 @@ class __$$QuestionModelImplCopyWithImpl<$Res>
       _$QuestionModelImpl _value, $Res Function(_$QuestionModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of QuestionModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
     Object? question = null,
-    Object? correctLine = null,
-    Object? answers = null,
     Object? examId = null,
-    Object? answerId = null,
+    Object? order = null,
+    Object? answers = null,
   }) {
     return _then(_$QuestionModelImpl(
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       question: null == question
           ? _value.question
           : question // ignore: cast_nullable_to_non_nullable
               as String,
-      correctLine: null == correctLine
-          ? _value.correctLine
-          : correctLine // ignore: cast_nullable_to_non_nullable
+      examId: null == examId
+          ? _value.examId
+          : examId // ignore: cast_nullable_to_non_nullable
               as String,
+      order: null == order
+          ? _value.order
+          : order // ignore: cast_nullable_to_non_nullable
+              as int,
       answers: null == answers
           ? _value._answers
           : answers // ignore: cast_nullable_to_non_nullable
               as List<AnswerModel>,
-      examId: null == examId
-          ? _value.examId
-          : examId // ignore: cast_nullable_to_non_nullable
-              as int,
-      answerId: null == answerId
-          ? _value.answerId
-          : answerId // ignore: cast_nullable_to_non_nullable
-              as int,
     ));
   }
 }
@@ -175,25 +154,31 @@ class _$QuestionModelImpl
     with DiagnosticableTreeMixin
     implements _QuestionModel {
   const _$QuestionModelImpl(
-      {required this.id,
-      required this.question,
-      required this.correctLine,
-      required final List<AnswerModel> answers,
-      required this.examId,
-      required this.answerId})
+      {this.id = '',
+      this.question = '',
+      this.examId = '',
+      this.order = 0,
+      final List<AnswerModel> answers = const <AnswerModel>[]})
       : _answers = answers;
 
   factory _$QuestionModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$QuestionModelImplFromJson(json);
 
   @override
-  final int id;
+  @JsonKey()
+  final String id;
   @override
+  @JsonKey()
   final String question;
   @override
-  final String correctLine;
+  @JsonKey()
+  final String examId;
+  @override
+  @JsonKey()
+  final int order;
   final List<AnswerModel> _answers;
   @override
+  @JsonKey()
   List<AnswerModel> get answers {
     if (_answers is EqualUnmodifiableListView) return _answers;
     // ignore: implicit_dynamic_type
@@ -201,13 +186,8 @@ class _$QuestionModelImpl
   }
 
   @override
-  final int examId;
-  @override
-  final int answerId;
-
-  @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'QuestionModel(id: $id, question: $question, correctLine: $correctLine, answers: $answers, examId: $examId, answerId: $answerId)';
+    return 'QuestionModel(id: $id, question: $question, examId: $examId, order: $order, answers: $answers)';
   }
 
   @override
@@ -217,10 +197,9 @@ class _$QuestionModelImpl
       ..add(DiagnosticsProperty('type', 'QuestionModel'))
       ..add(DiagnosticsProperty('id', id))
       ..add(DiagnosticsProperty('question', question))
-      ..add(DiagnosticsProperty('correctLine', correctLine))
-      ..add(DiagnosticsProperty('answers', answers))
       ..add(DiagnosticsProperty('examId', examId))
-      ..add(DiagnosticsProperty('answerId', answerId));
+      ..add(DiagnosticsProperty('order', order))
+      ..add(DiagnosticsProperty('answers', answers));
   }
 
   @override
@@ -231,22 +210,17 @@ class _$QuestionModelImpl
             (identical(other.id, id) || other.id == id) &&
             (identical(other.question, question) ||
                 other.question == question) &&
-            (identical(other.correctLine, correctLine) ||
-                other.correctLine == correctLine) &&
-            const DeepCollectionEquality().equals(other._answers, _answers) &&
             (identical(other.examId, examId) || other.examId == examId) &&
-            (identical(other.answerId, answerId) ||
-                other.answerId == answerId));
+            (identical(other.order, order) || other.order == order) &&
+            const DeepCollectionEquality().equals(other._answers, _answers));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, id, question, correctLine,
-      const DeepCollectionEquality().hash(_answers), examId, answerId);
+  int get hashCode => Object.hash(runtimeType, id, question, examId, order,
+      const DeepCollectionEquality().hash(_answers));
 
-  /// Create a copy of QuestionModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$QuestionModelImplCopyWith<_$QuestionModelImpl> get copyWith =>
@@ -262,33 +236,27 @@ class _$QuestionModelImpl
 
 abstract class _QuestionModel implements QuestionModel {
   const factory _QuestionModel(
-      {required final int id,
-      required final String question,
-      required final String correctLine,
-      required final List<AnswerModel> answers,
-      required final int examId,
-      required final int answerId}) = _$QuestionModelImpl;
+      {final String id,
+      final String question,
+      final String examId,
+      final int order,
+      final List<AnswerModel> answers}) = _$QuestionModelImpl;
 
   factory _QuestionModel.fromJson(Map<String, dynamic> json) =
       _$QuestionModelImpl.fromJson;
 
   @override
-  int get id;
+  String get id;
   @override
   String get question;
   @override
-  String get correctLine;
+  String get examId;
+  @override
+  int get order;
   @override
   List<AnswerModel> get answers;
   @override
-  int get examId;
-  @override
-  int get answerId;
-
-  /// Create a copy of QuestionModel
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$QuestionModelImplCopyWith<_$QuestionModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

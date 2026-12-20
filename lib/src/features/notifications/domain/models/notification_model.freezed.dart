@@ -20,19 +20,19 @@ NotificationModel _$NotificationModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$NotificationModel {
-  int get id => throw _privateConstructorUsedError;
+  String get id => throw _privateConstructorUsedError;
+  String get studentId => throw _privateConstructorUsedError;
+  @TimestampConverter()
   DateTime get date => throw _privateConstructorUsedError;
   String get title => throw _privateConstructorUsedError;
   String get text => throw _privateConstructorUsedError;
+
+  /// 'new' | 'read'
   String get state => throw _privateConstructorUsedError;
   String get type => throw _privateConstructorUsedError;
 
-  /// Serializes this NotificationModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of NotificationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $NotificationModelCopyWith<NotificationModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -44,8 +44,9 @@ abstract class $NotificationModelCopyWith<$Res> {
       _$NotificationModelCopyWithImpl<$Res, NotificationModel>;
   @useResult
   $Res call(
-      {int id,
-      DateTime date,
+      {String id,
+      String studentId,
+      @TimestampConverter() DateTime date,
       String title,
       String text,
       String state,
@@ -62,12 +63,11 @@ class _$NotificationModelCopyWithImpl<$Res, $Val extends NotificationModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of NotificationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
+    Object? studentId = null,
     Object? date = null,
     Object? title = null,
     Object? text = null,
@@ -78,7 +78,11 @@ class _$NotificationModelCopyWithImpl<$Res, $Val extends NotificationModel>
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
+      studentId: null == studentId
+          ? _value.studentId
+          : studentId // ignore: cast_nullable_to_non_nullable
+              as String,
       date: null == date
           ? _value.date
           : date // ignore: cast_nullable_to_non_nullable
@@ -112,8 +116,9 @@ abstract class _$$NotificationModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {int id,
-      DateTime date,
+      {String id,
+      String studentId,
+      @TimestampConverter() DateTime date,
       String title,
       String text,
       String state,
@@ -128,12 +133,11 @@ class __$$NotificationModelImplCopyWithImpl<$Res>
       $Res Function(_$NotificationModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of NotificationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
+    Object? studentId = null,
     Object? date = null,
     Object? title = null,
     Object? text = null,
@@ -144,7 +148,11 @@ class __$$NotificationModelImplCopyWithImpl<$Res>
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
+      studentId: null == studentId
+          ? _value.studentId
+          : studentId // ignore: cast_nullable_to_non_nullable
+              as String,
       date: null == date
           ? _value.date
           : date // ignore: cast_nullable_to_non_nullable
@@ -171,36 +179,48 @@ class __$$NotificationModelImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$NotificationModelImpl
-    with DiagnosticableTreeMixin
-    implements _NotificationModel {
+class _$NotificationModelImpl extends _NotificationModel
+    with DiagnosticableTreeMixin {
   const _$NotificationModelImpl(
-      {required this.id,
-      required this.date,
-      required this.title,
-      required this.text,
-      required this.state,
-      required this.type});
+      {this.id = '',
+      this.studentId = '',
+      @TimestampConverter() required this.date,
+      this.title = '',
+      this.text = '',
+      this.state = 'new',
+      this.type = ''})
+      : super._();
 
   factory _$NotificationModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$NotificationModelImplFromJson(json);
 
   @override
-  final int id;
+  @JsonKey()
+  final String id;
   @override
+  @JsonKey()
+  final String studentId;
+  @override
+  @TimestampConverter()
   final DateTime date;
   @override
+  @JsonKey()
   final String title;
   @override
+  @JsonKey()
   final String text;
+
+  /// 'new' | 'read'
   @override
+  @JsonKey()
   final String state;
   @override
+  @JsonKey()
   final String type;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'NotificationModel(id: $id, date: $date, title: $title, text: $text, state: $state, type: $type)';
+    return 'NotificationModel(id: $id, studentId: $studentId, date: $date, title: $title, text: $text, state: $state, type: $type)';
   }
 
   @override
@@ -209,6 +229,7 @@ class _$NotificationModelImpl
     properties
       ..add(DiagnosticsProperty('type', 'NotificationModel'))
       ..add(DiagnosticsProperty('id', id))
+      ..add(DiagnosticsProperty('studentId', studentId))
       ..add(DiagnosticsProperty('date', date))
       ..add(DiagnosticsProperty('title', title))
       ..add(DiagnosticsProperty('text', text))
@@ -222,6 +243,8 @@ class _$NotificationModelImpl
         (other.runtimeType == runtimeType &&
             other is _$NotificationModelImpl &&
             (identical(other.id, id) || other.id == id) &&
+            (identical(other.studentId, studentId) ||
+                other.studentId == studentId) &&
             (identical(other.date, date) || other.date == date) &&
             (identical(other.title, title) || other.title == title) &&
             (identical(other.text, text) || other.text == text) &&
@@ -229,14 +252,12 @@ class _$NotificationModelImpl
             (identical(other.type, type) || other.type == type));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
-      Object.hash(runtimeType, id, date, title, text, state, type);
+      Object.hash(runtimeType, id, studentId, date, title, text, state, type);
 
-  /// Create a copy of NotificationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$NotificationModelImplCopyWith<_$NotificationModelImpl> get copyWith =>
@@ -251,35 +272,39 @@ class _$NotificationModelImpl
   }
 }
 
-abstract class _NotificationModel implements NotificationModel {
+abstract class _NotificationModel extends NotificationModel {
   const factory _NotificationModel(
-      {required final int id,
-      required final DateTime date,
-      required final String title,
-      required final String text,
-      required final String state,
-      required final String type}) = _$NotificationModelImpl;
+      {final String id,
+      final String studentId,
+      @TimestampConverter() required final DateTime date,
+      final String title,
+      final String text,
+      final String state,
+      final String type}) = _$NotificationModelImpl;
+  const _NotificationModel._() : super._();
 
   factory _NotificationModel.fromJson(Map<String, dynamic> json) =
       _$NotificationModelImpl.fromJson;
 
   @override
-  int get id;
+  String get id;
   @override
+  String get studentId;
+  @override
+  @TimestampConverter()
   DateTime get date;
   @override
   String get title;
   @override
   String get text;
   @override
+
+  /// 'new' | 'read'
   String get state;
   @override
   String get type;
-
-  /// Create a copy of NotificationModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$NotificationModelImplCopyWith<_$NotificationModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

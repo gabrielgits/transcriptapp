@@ -7,20 +7,13 @@ part 'answer_model.g.dart';
 @freezed
 class AnswerModel with _$AnswerModel {
   const factory AnswerModel({
-    required int id,
-    required String line,
-    required String answer,
-    required int questionId,
+    @Default('') String id,
+    @Default('') String line,
+    @Default('') String answer,
+    @Default('') String questionId,
   }) = _AnswerModel;
 
-  factory AnswerModel.init() {
-    return const AnswerModel(
-      id: 0,
-      line: '',
-      answer: '',
-      questionId: 0,
-    );
-  }
+  factory AnswerModel.init() => const AnswerModel();
 
   factory AnswerModel.fromJson(Map<String, Object?> json) =>
       _$AnswerModelFromJson(json);

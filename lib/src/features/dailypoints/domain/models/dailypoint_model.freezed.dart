@@ -20,19 +20,17 @@ DailypointModel _$DailypointModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$DailypointModel {
-  int get id => throw _privateConstructorUsedError;
+  String get id => throw _privateConstructorUsedError;
   int get point => throw _privateConstructorUsedError;
-  int get studentId => throw _privateConstructorUsedError;
-  int get classeId => throw _privateConstructorUsedError;
+  String get studentId => throw _privateConstructorUsedError;
+  String get courseId => throw _privateConstructorUsedError;
+  String get classeId => throw _privateConstructorUsedError;
   ClasseModel get classe => throw _privateConstructorUsedError;
+  @TimestampConverter()
   DateTime get createdAt => throw _privateConstructorUsedError;
 
-  /// Serializes this DailypointModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of DailypointModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $DailypointModelCopyWith<DailypointModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -44,12 +42,13 @@ abstract class $DailypointModelCopyWith<$Res> {
       _$DailypointModelCopyWithImpl<$Res, DailypointModel>;
   @useResult
   $Res call(
-      {int id,
+      {String id,
       int point,
-      int studentId,
-      int classeId,
+      String studentId,
+      String courseId,
+      String classeId,
       ClasseModel classe,
-      DateTime createdAt});
+      @TimestampConverter() DateTime createdAt});
 
   $ClasseModelCopyWith<$Res> get classe;
 }
@@ -64,14 +63,13 @@ class _$DailypointModelCopyWithImpl<$Res, $Val extends DailypointModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of DailypointModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
     Object? point = null,
     Object? studentId = null,
+    Object? courseId = null,
     Object? classeId = null,
     Object? classe = null,
     Object? createdAt = null,
@@ -80,7 +78,7 @@ class _$DailypointModelCopyWithImpl<$Res, $Val extends DailypointModel>
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       point: null == point
           ? _value.point
           : point // ignore: cast_nullable_to_non_nullable
@@ -88,11 +86,15 @@ class _$DailypointModelCopyWithImpl<$Res, $Val extends DailypointModel>
       studentId: null == studentId
           ? _value.studentId
           : studentId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
+      courseId: null == courseId
+          ? _value.courseId
+          : courseId // ignore: cast_nullable_to_non_nullable
+              as String,
       classeId: null == classeId
           ? _value.classeId
           : classeId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       classe: null == classe
           ? _value.classe
           : classe // ignore: cast_nullable_to_non_nullable
@@ -104,8 +106,6 @@ class _$DailypointModelCopyWithImpl<$Res, $Val extends DailypointModel>
     ) as $Val);
   }
 
-  /// Create a copy of DailypointModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ClasseModelCopyWith<$Res> get classe {
@@ -124,12 +124,13 @@ abstract class _$$DailypointModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {int id,
+      {String id,
       int point,
-      int studentId,
-      int classeId,
+      String studentId,
+      String courseId,
+      String classeId,
       ClasseModel classe,
-      DateTime createdAt});
+      @TimestampConverter() DateTime createdAt});
 
   @override
   $ClasseModelCopyWith<$Res> get classe;
@@ -143,14 +144,13 @@ class __$$DailypointModelImplCopyWithImpl<$Res>
       _$DailypointModelImpl _value, $Res Function(_$DailypointModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of DailypointModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? id = null,
     Object? point = null,
     Object? studentId = null,
+    Object? courseId = null,
     Object? classeId = null,
     Object? classe = null,
     Object? createdAt = null,
@@ -159,7 +159,7 @@ class __$$DailypointModelImplCopyWithImpl<$Res>
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       point: null == point
           ? _value.point
           : point // ignore: cast_nullable_to_non_nullable
@@ -167,11 +167,15 @@ class __$$DailypointModelImplCopyWithImpl<$Res>
       studentId: null == studentId
           ? _value.studentId
           : studentId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
+      courseId: null == courseId
+          ? _value.courseId
+          : courseId // ignore: cast_nullable_to_non_nullable
+              as String,
       classeId: null == classeId
           ? _value.classeId
           : classeId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as String,
       classe: null == classe
           ? _value.classe
           : classe // ignore: cast_nullable_to_non_nullable
@@ -190,32 +194,42 @@ class _$DailypointModelImpl
     with DiagnosticableTreeMixin
     implements _DailypointModel {
   const _$DailypointModelImpl(
-      {required this.id,
-      required this.point,
-      required this.studentId,
-      required this.classeId,
-      required this.classe,
-      required this.createdAt});
+      {this.id = '',
+      this.point = 0,
+      this.studentId = '',
+      this.courseId = '',
+      this.classeId = '',
+      this.classe = const ClasseModel(),
+      @TimestampConverter() required this.createdAt});
 
   factory _$DailypointModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$DailypointModelImplFromJson(json);
 
   @override
-  final int id;
+  @JsonKey()
+  final String id;
   @override
+  @JsonKey()
   final int point;
   @override
-  final int studentId;
+  @JsonKey()
+  final String studentId;
   @override
-  final int classeId;
+  @JsonKey()
+  final String courseId;
   @override
+  @JsonKey()
+  final String classeId;
+  @override
+  @JsonKey()
   final ClasseModel classe;
   @override
+  @TimestampConverter()
   final DateTime createdAt;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'DailypointModel(id: $id, point: $point, studentId: $studentId, classeId: $classeId, classe: $classe, createdAt: $createdAt)';
+    return 'DailypointModel(id: $id, point: $point, studentId: $studentId, courseId: $courseId, classeId: $classeId, classe: $classe, createdAt: $createdAt)';
   }
 
   @override
@@ -226,6 +240,7 @@ class _$DailypointModelImpl
       ..add(DiagnosticsProperty('id', id))
       ..add(DiagnosticsProperty('point', point))
       ..add(DiagnosticsProperty('studentId', studentId))
+      ..add(DiagnosticsProperty('courseId', courseId))
       ..add(DiagnosticsProperty('classeId', classeId))
       ..add(DiagnosticsProperty('classe', classe))
       ..add(DiagnosticsProperty('createdAt', createdAt));
@@ -240,6 +255,8 @@ class _$DailypointModelImpl
             (identical(other.point, point) || other.point == point) &&
             (identical(other.studentId, studentId) ||
                 other.studentId == studentId) &&
+            (identical(other.courseId, courseId) ||
+                other.courseId == courseId) &&
             (identical(other.classeId, classeId) ||
                 other.classeId == classeId) &&
             (identical(other.classe, classe) || other.classe == classe) &&
@@ -247,14 +264,12 @@ class _$DailypointModelImpl
                 other.createdAt == createdAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
-      runtimeType, id, point, studentId, classeId, classe, createdAt);
+      runtimeType, id, point, studentId, courseId, classeId, classe, createdAt);
 
-  /// Create a copy of DailypointModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$DailypointModelImplCopyWith<_$DailypointModelImpl> get copyWith =>
@@ -271,33 +286,35 @@ class _$DailypointModelImpl
 
 abstract class _DailypointModel implements DailypointModel {
   const factory _DailypointModel(
-      {required final int id,
-      required final int point,
-      required final int studentId,
-      required final int classeId,
-      required final ClasseModel classe,
-      required final DateTime createdAt}) = _$DailypointModelImpl;
+          {final String id,
+          final int point,
+          final String studentId,
+          final String courseId,
+          final String classeId,
+          final ClasseModel classe,
+          @TimestampConverter() required final DateTime createdAt}) =
+      _$DailypointModelImpl;
 
   factory _DailypointModel.fromJson(Map<String, dynamic> json) =
       _$DailypointModelImpl.fromJson;
 
   @override
-  int get id;
+  String get id;
   @override
   int get point;
   @override
-  int get studentId;
+  String get studentId;
   @override
-  int get classeId;
+  String get courseId;
+  @override
+  String get classeId;
   @override
   ClasseModel get classe;
   @override
+  @TimestampConverter()
   DateTime get createdAt;
-
-  /// Create a copy of DailypointModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$DailypointModelImplCopyWith<_$DailypointModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

@@ -3,23 +3,14 @@ import 'package:flutter/foundation.dart';
 import 'package:transcriptapp/src/features/testes/domain/models/teste_model.dart';
 
 part 'teste_report_model.freezed.dart';
-part 'teste_report_model.g.dart';
 
+/// Last closed tests + `stats.testesReportAverage`.
 @freezed
 class TesteReportModel with _$TesteReportModel {
   const factory TesteReportModel({
-    required double average,
-    required List<TesteModel> testes,
-    attributes
+    @Default(0) double average,
+    @Default(<TesteModel>[]) List<TesteModel> testes,
   }) = _TesteReportModel;
 
-  factory TesteReportModel.init() {
-    return const TesteReportModel(
-      average: 0,
-      testes: [],
-    );
-  }
-
-  factory TesteReportModel.fromJson(Map<String, Object?> json) =>
-      _$TesteReportModelFromJson(json);
+  factory TesteReportModel.init() => const TesteReportModel();
 }
