@@ -108,6 +108,5 @@ Contrato do backend: [`docs/firebase-backend.md`](firebase-backend.md)
 - **Contas do seed** (palavra-passe `transcript123`): `admin@transcript.ao`, `professor@transcript.ao`, alunos `923000001`–`923000003`.
 - **Foto de perfil nos emuladores:** falha ao guardar porque o URL local não é `firebasestorage.googleapis.com`. Em produção deve funcionar.
 - **Pendentes menores:**
-  - `mockito` sem uso nas dev deps.
   - Alguns textos PT-PT antigos dizem "Senha"; os novos usam "palavra-passe".
-  - Algumas chaves de widgets antigos que nada mostra (`SideBar`, `NoLoginScreen`) não estão nos ficheiros de tradução.
+  - ✅ Limpeza (2026-12-20): removidos os widgets mortos (`SideBar`, `NoLoginScreen`, `ShimmerView`, `NotificationsView`, `Command`, `locale_list`), imagens sem uso (`tchissola/`, ícones sociais) e as dependências `mockito`, `shimmer_animation` e `share_plus`. As cópias locais de `transcriptweb`, `transcript_admin` e `transcript_design` foram apagadas; continuam no GitHub.

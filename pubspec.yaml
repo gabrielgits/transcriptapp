@@ -16,13 +16,11 @@ dependencies:
   #ui:
   bform: ^0.4.3
   carousel_slider: ^5.0.0
-  shimmer_animation: ^2.1.0+1
   ftcontrol:
     git: https://github.com/gabrielgits/ftcontrol.git
 
 
   #utils:
-  share_plus: ^10.1.3
   image_picker: ^1.0.7
   equatable: ^2.0.5
   easy_localization: ^3.0.7
@@ -53,7 +51,6 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^4.0.0
   build_runner: ^2.4.11
-  mockito: ^5.4.4
   riverpod_generator: ^2.4.0
   riverpod_lint: ^2.3.10
   freezed: ^2.5.2
@@ -69,5 +66,4 @@ flutter:
     - assets/images/flags/
     - assets/images/icons/
     - assets/images/landing/
-    - assets/images/tchissola/
     
