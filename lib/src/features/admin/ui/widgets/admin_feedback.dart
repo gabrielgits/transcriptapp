@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:transcriptapp/src/shared/widgets/error_message.dart';
+import 'package:transcriptapp/src/shared/widgets/feedback.dart';
 import 'package:transcriptapp/src/utils/app_exception.dart';
 import 'package:transcriptapp/src/utils/result.dart';
 
@@ -21,19 +22,11 @@ String adminErrorMessage(Object? error) {
   return key == null ? errorMessage(error) : tr(key);
 }
 
-void showAdminSnack(BuildContext context, String message, {bool error = false}) {
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  if (messenger == null) return;
-  final colors = Theme.of(context).colorScheme;
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(message, style: error ? TextStyle(color: colors.onErrorContainer) : null),
-      backgroundColor: error ? colors.errorContainer : null,
-      behavior: SnackBarBehavior.floating,
-      width: MediaQuery.sizeOf(context).width > 640 ? 480 : null,
-    ));
-}
+void showAdminSnack(BuildContext context, String message, {bool error = false}) => showAppSnackbar(
+      context: context,
+      message: message,
+      type: error ? FeedbackType.danger : FeedbackType.success,
+    );
 
 /// Shows [successKey] on success or the localised error; returns whether it succeeded.
 bool showResult(BuildContext context, Result<Object?> result, {String? successKey}) {
@@ -55,32 +48,12 @@ Future<bool> confirmAction(
   required String message,
   String? confirmLabel,
   bool destructive = false,
-}) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) {
-      final colors = Theme.of(context).colorScheme;
-      return AlertDialog(
-        title: Text(title),
-        content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Text(message),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(tr('admin.common.cancel')),
-          ),
-          FilledButton(
-            style: destructive
-                ? FilledButton.styleFrom(backgroundColor: colors.error, foregroundColor: colors.onError)
-                : null,
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(confirmLabel ?? tr('admin.common.confirm')),
-          ),
-        ],
-      );
-    },
-  );
-  return confirmed ?? false;
-}
+}) =>
+    showConfirmDialog(
+      context: context,
+      title: title,
+      content: Text(message),
+      noButton: tr('admin.common.cancel'),
+      yesButton: confirmLabel ?? tr('admin.common.confirm'),
+      destructive: destructive,
+    );

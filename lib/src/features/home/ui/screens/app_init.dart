@@ -1,4 +1,3 @@
-import 'package:bform/bform.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +6,8 @@ import 'package:transcriptapp/src/features/auth/ui/screens/login_screen.dart';
 import 'package:transcriptapp/src/features/auth/ui/view_models/auth_view_model.dart';
 import 'package:transcriptapp/src/features/auth/ui/view_models/session_view_model.dart';
 import 'package:transcriptapp/src/features/config/ui/view_models/config_view_model.dart';
-import 'package:transcriptapp/src/shared/widgets/loading_widget.dart';
+import 'package:transcriptapp/src/shared/widgets/form_widgets.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
 
 import 'landing_screen.dart';
 
@@ -20,7 +20,7 @@ class AppInit extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
-    const loading = Scaffold(body: Center(child: LoadingWidget()));
+    const loading = Scaffold(body: LoadingState());
 
     switch (session.status) {
       case SessionStatus.loading:
@@ -62,24 +62,16 @@ class _ProfileMissingView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.person_off, size: 72),
-              const SizedBox(height: 16),
-              Text(tr('errors.profileNotFound'), textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              BformButton(
-                label: tr('home.signout'),
-                colors: [Theme.of(context).colorScheme.primary],
-                textColor: Theme.of(context).colorScheme.surface,
-                onPressed: () => ref.read(authViewModelProvider.notifier).logout(),
-              ),
-            ],
-          ),
+      body: EmptyState(
+        icon: Icons.person_off_rounded,
+        tone: AppTone.orange,
+        title: tr('errors.profileMissingTitle'),
+        message: tr('errors.profileNotFound'),
+        action: AppButton(
+          label: tr('home.signout'),
+          icon: Icons.logout_rounded,
+          variant: AppButtonVariant.dark,
+          onPressed: () => ref.read(authViewModelProvider.notifier).logout(),
         ),
       ),
     );

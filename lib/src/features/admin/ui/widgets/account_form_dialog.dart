@@ -74,6 +74,7 @@ class _AccountFormDialogState extends ConsumerState<_AccountFormDialog> {
         child: Form(
           key: _formKey,
           child: Column(
+            spacing: 12,
             mainAxisSize: MainAxisSize.min,
             children: [
               TextFormField(

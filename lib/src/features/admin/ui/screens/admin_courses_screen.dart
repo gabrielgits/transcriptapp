@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:transcriptapp/src/features/auth/domain/models/course_model.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
 
 import '../view_models/admin_courses_view_model.dart';
 import '../view_models/admin_session_view_model.dart';
@@ -28,11 +29,10 @@ class _AdminCoursesScreenState extends ConsumerState<AdminCoursesScreen> {
       toolbar: [
         AdminSearchField(onChanged: (q) => setState(() => _query = q)),
         if (isAdmin)
-          FilledButton.icon(
+          AdminAddButton(
             key: const ValueKey('course-add'),
             onPressed: () => showCourseFormDialog(context, canChangeTeacher: true),
-            icon: const Icon(Icons.add),
-            label: Text(tr('admin.courses.create')),
+            label: tr('admin.courses.create'),
           ),
       ],
       body: AdminAsyncView<List<CourseModel>>(
@@ -49,8 +49,7 @@ class _AdminCoursesScreenState extends ConsumerState<AdminCoursesScreen> {
               icon: Icons.class_outlined,
             );
           }
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          return AdminCardList(
             itemCount: visible.length,
             itemBuilder: (context, i) => _CourseTile(course: visible[i], isAdmin: isAdmin),
           );
@@ -81,30 +80,27 @@ class _CourseTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Card(
-      child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.class_outlined)),
-        title: Text(course.name),
-        subtitle: Text([
-          if (course.room.isNotEmpty) tr('admin.courses.roomValue', namedArgs: {'room': course.room}),
-          course.teacherName.isEmpty ? tr('admin.courses.noTeacher') : course.teacherName,
-        ].join(' · ')),
-        onTap: () {
-          ref.read(selectedCourseIdProvider.notifier).select(course.id);
-          context.go('/admin/students');
+    return ListRowCard(
+      leading: const ToneIcon(icon: Icons.class_rounded, tone: AppTone.orange, size: 46),
+      title: course.name,
+      subtitle: [
+        if (course.room.isNotEmpty) tr('admin.courses.roomValue', namedArgs: {'room': course.room}),
+        course.teacherName.isEmpty ? tr('admin.courses.noTeacher') : course.teacherName,
+      ].join(' • '),
+      onTap: () {
+        ref.read(selectedCourseIdProvider.notifier).select(course.id);
+        context.go('/admin/students');
+      },
+      trailing: AdminActionsMenu(
+        onSelected: (action) => switch (action) {
+          'edit' => showCourseFormDialog(context, course: course, canChangeTeacher: isAdmin),
+          'delete' => _delete(context, ref),
+          _ => null,
         },
-        trailing: PopupMenuButton<String>(
-          tooltip: tr('admin.common.actions'),
-          onSelected: (action) => switch (action) {
-            'edit' => showCourseFormDialog(context, course: course, canChangeTeacher: isAdmin),
-            'delete' => _delete(context, ref),
-            _ => null,
-          },
-          itemBuilder: (_) => [
-            PopupMenuItem(value: 'edit', child: Text(tr('admin.common.edit'))),
-            if (isAdmin) PopupMenuItem(value: 'delete', child: Text(tr('admin.common.delete'))),
-          ],
-        ),
+        items: [
+          ('edit', Icons.edit_outlined, tr('admin.common.edit'), false),
+          if (isAdmin) ('delete', Icons.delete_outline_rounded, tr('admin.common.delete'), true),
+        ],
       ),
     );
   }

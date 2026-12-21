@@ -17,15 +17,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.3.79"
-  alertshow:
-    dependency: "direct main"
-    description:
-      path: "."
-      ref: HEAD
-      resolved-ref: "5dba04d2f96eb8eca4312f4afea4460ba6c7ccc1"
-      url: "https://github.com/gabrielgits/alertshow.git"
-    source: git
-    version: "0.1.4"
   analyzer:
     dependency: transitive
     description:
@@ -58,14 +49,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.11.0"
-  bform:
-    dependency: "direct main"
-    description:
-      name: bform
-      sha256: "624471651f51fdd295dbe3ec64a606823719da34fa6163279c7203b9670d0081"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.4.6"
   boolean_selector:
     dependency: transitive
     description:
@@ -138,14 +121,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "8.9.2"
-  carousel_slider:
-    dependency: "direct main"
-    description:
-      name: carousel_slider
-      sha256: "7b006ec356205054af5beaef62e2221160ea36b90fb70a35e4deacd49d0349ae"
-      url: "https://pub.dev"
-    source: hosted
-    version: "5.0.0"
   characters:
     dependency: transitive
     description:
@@ -534,15 +509,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.0.0"
-  ftcontrol:
-    dependency: "direct main"
-    description:
-      path: "."
-      ref: HEAD
-      resolved-ref: cbeae5325e756b66f11cc909c1f33836a1f70321
-      url: "https://github.com/gabrielgits/ftcontrol.git"
-    source: git
-    version: "0.1.1"
   get_it:
     dependency: "direct main"
     description:

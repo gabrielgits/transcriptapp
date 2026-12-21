@@ -41,6 +41,7 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
         child: Form(
           key: _formKey,
           child: Column(
+            spacing: 12,
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

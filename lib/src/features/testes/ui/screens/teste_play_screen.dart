@@ -1,22 +1,21 @@
 import 'dart:async';
 
-import 'package:alertshow/alertshow.dart';
-import 'package:bform/bform.dart';
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:transcriptapp/src/features/testes/domain/models/question_model.dart';
 import 'package:transcriptapp/src/shared/widgets/error_message.dart';
-import 'package:transcriptapp/src/shared/widgets/loading_widget.dart';
+import 'package:transcriptapp/src/shared/widgets/feedback.dart';
+import 'package:transcriptapp/src/shared/widgets/form_widgets.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
 import 'package:transcriptapp/src/utils/result.dart';
 
 import '../../domain/models/teste_model.dart';
 import '../../domain/models/teste_play_model.dart';
 import '../view_models/testes_view_models.dart';
 
-/// Plays a test: one question per slide, a countdown based on `exam.time`,
+/// Plays a test: one question per page, a countdown based on `exam.time`,
 /// and an automatic submission when the time runs out.
 class TestePlayScreen extends ConsumerStatefulWidget {
   const TestePlayScreen({super.key, required this.testeId});
@@ -28,7 +27,7 @@ class TestePlayScreen extends ConsumerStatefulWidget {
 }
 
 class _TestePlayScreenState extends ConsumerState<TestePlayScreen> {
-  final _carousel = CarouselSliderController();
+  final _pages = PageController();
   final Map<String, String> _selectedAnswers = {};
   int _current = 0;
   bool _sent = false;
@@ -43,6 +42,7 @@ class _TestePlayScreenState extends ConsumerState<TestePlayScreen> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _pages.dispose();
     super.dispose();
   }
 
@@ -58,11 +58,11 @@ class _TestePlayScreenState extends ConsumerState<TestePlayScreen> {
 
   void _goTo(int index) {
     setState(() => _current = index);
-    _carousel.animateToPage(index);
+    _pages.animateToPage(index, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
   }
 
   Future<void> _confirmAndSubmit() async {
-    final confirmed = await alertshowDialog(
+    final confirmed = await showConfirmDialog(
       title: tr('testePlay.send'),
       content: Text(tr('testePlay.warning')),
       noButton: tr('testePlay.no'),
@@ -86,18 +86,18 @@ class _TestePlayScreenState extends ConsumerState<TestePlayScreen> {
     switch (result) {
       case Ok<TesteModel>(:final value):
         final expired = value.expired || value.status == 'missing';
-        alertshowSnackbar(
+        showAppSnackbar(
           context: context,
-          type: expired ? AlertshowType.warning : AlertshowType.success,
+          type: expired ? FeedbackType.warning : FeedbackType.success,
           message: expired
               ? tr('testePlay.expired')
               : tr('testePlay.success', namedArgs: {'score': value.score.toStringAsFixed(1)}),
         );
         context.goNamed('home');
       case Error<TesteModel>(:final error):
-        alertshowSnackbar(
+        showAppSnackbar(
           context: context,
-          type: AlertshowType.danger,
+          type: FeedbackType.danger,
           message: errorMessage(error),
         );
         // Allow a retry unless the server says the test is closed.
@@ -108,107 +108,137 @@ class _TestePlayScreenState extends ConsumerState<TestePlayScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = ref.watch(startTesteViewModelProvider(testeId: widget.testeId));
-
-    return SafeArea(
-      child: controller.when(
-        loading: () => const Scaffold(body: Center(child: LoadingWidget())),
-        error: (error, _) => _StartErrorView(message: errorMessage(error)),
-        data: (play) => _buildPlay(context, play),
-      ),
+    return controller.when(
+      loading: () => const AppScaffold(showBack: false, body: LoadingState()),
+      error: (error, _) => _StartErrorView(message: errorMessage(error)),
+      data: (play) => _buildPlay(context, play),
     );
   }
 
   Widget _buildPlay(BuildContext context, TestePlayModel play) {
     final questions = play.questions;
     final remaining = play.deadline.difference(DateTime.now());
-    final isSending = ref.watch(testesViewModelProvider).isLoading;
+    final sending = ref.watch(testesViewModelProvider).isLoading || _sent;
+    final isLast = _current >= questions.length - 1;
+    final answered = questions.where((q) => _selectedAnswers.containsKey(q.id)).length;
 
-    return Scaffold(
-      body: Column(
-        children: [
-          _TitleWidget(remaining: remaining),
-          const SizedBox(height: 10),
-          if (questions.isEmpty)
-            Expanded(child: Center(child: Text(tr('testePlay.noQuestions'))))
-          else
-            Expanded(
-              child: Column(
-                children: [
-                  CarouselSlider(
-                    items: [
-                      for (final question in questions)
-                        _QuestionWidget(
-                          key: ValueKey(question.id),
-                          question: question,
-                          selectedAnswerId: _selectedAnswers[question.id],
-                          onSelected: (answerId) =>
-                              setState(() => _selectedAnswers[question.id] = answerId),
-                        ),
+    return PopScope(
+      canPop: false,
+      child: AppScaffold(
+        maxWidth: 720,
+        topBar: AppTopBar(
+          title: tr('testePlay.title'),
+          showBack: false,
+          leading: CircleIconButton(
+            icon: Icons.close_rounded,
+            tooltip: tr('testePlay.finish'),
+            onPressed: sending ? null : _confirmAndSubmit,
+          ),
+          actions: [_Countdown(remaining: remaining)],
+        ),
+        bottomBar: questions.isEmpty
+            ? null
+            : BottomActionBar(
+                child: Row(
+                  children: [
+                    if (_current > 0) ...[
+                      AppButton(
+                        label: tr('testePlay.back'),
+                        icon: Icons.arrow_back_rounded,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: sending ? null : () => _goTo(_current - 1),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
                     ],
-                    carouselController: _carousel,
-                    options: CarouselOptions(
-                      height: 370.0,
-                      autoPlay: false,
-                      enlargeCenterPage: true,
-                      enableInfiniteScroll: false,
-                      onPageChanged: (index, _) => setState(() => _current = index),
+                    Expanded(
+                      child: isLast
+                          ? AppButton(
+                              label: tr('testePlay.send'),
+                              icon: Icons.send_rounded,
+                              variant: AppButtonVariant.dark,
+                              loading: sending,
+                              onPressed: _confirmAndSubmit,
+                            )
+                          : AppButton(
+                              label: tr('testePlay.next'),
+                              icon: Icons.arrow_forward_rounded,
+                              onPressed: sending ? null : () => _goTo(_current + 1),
+                            ),
                     ),
-                  ),
-                  const Spacer(),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    children: [
-                      for (var i = 0; i < questions.length; i++)
-                        GestureDetector(
-                          onTap: () => _goTo(i),
-                          child: Container(
-                            width: 12.0,
-                            height: 12.0,
-                            margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: (_selectedAnswers.containsKey(questions[i].id)
-                                      ? Theme.of(context).colorScheme.primary
-                                      : (Theme.of(context).brightness == Brightness.dark
-                                          ? Colors.white
-                                          : Colors.black))
-                                  .withValues(alpha: _current == i ? 0.9 : 0.4),
+                  ],
+                ),
+              ),
+        body: questions.isEmpty
+            ? EmptyState(message: tr('testePlay.noQuestions'), icon: Icons.quiz_outlined)
+            : Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              tr('testePlay.questionOf', namedArgs: {
+                                'current': '${_current + 1}',
+                                'total': '${questions.length}',
+                              }),
+                              style: context.text.titleSmall,
+                            ),
+                            const Spacer(),
+                            Text(
+                              tr('testePlay.answered', namedArgs: {'count': '$answered', 'total': '${questions.length}'}),
+                              style: context.text.bodySmall,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        AppProgressBar(
+                          value: (_current + 1) / questions.length,
+                          track: context.palette.cardMuted,
+                          height: 8,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        SizedBox(
+                          height: 40,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: questions.length,
+                            separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+                            itemBuilder: (context, i) => _QuestionDot(
+                              number: i + 1,
+                              current: i == _current,
+                              answered: _selectedAnswers.containsKey(questions[i].id),
+                              onTap: () => _goTo(i),
                             ),
                           ),
                         ),
-                    ],
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: PageView.builder(
+                      controller: _pages,
+                      itemCount: questions.length,
+                      onPageChanged: (index) => setState(() => _current = index),
+                      itemBuilder: (context, i) {
+                        final question = questions[i];
+                        return _QuestionView(
+                          key: ValueKey(question.id),
+                          number: i + 1,
+                          question: question,
+                          selectedAnswerId: _selectedAnswers[question.id],
+                          onSelected: sending
+                              ? null
+                              : (answerId) => setState(() => _selectedAnswers[question.id] = answerId),
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
-            ),
-        ],
       ),
-      bottomNavigationBar: isSending || _sent
-          ? const SizedBox(height: 60, child: Center(child: LoadingWidget()))
-          : BformFooter(
-              leftChild: _current < 1
-                  ? null
-                  : BformButton(
-                      label: tr('testePlay.back'),
-                      colors: [Theme.of(context).colorScheme.primary],
-                      style: BformButtonStyle.outlined,
-                      onPressed: () => _goTo(_current - 1),
-                    ),
-              middleChild: BformButton(
-                label: tr('testePlay.finish'),
-                colors: const [Colors.red],
-                style: BformButtonStyle.outlined,
-                onPressed: _confirmAndSubmit,
-              ),
-              rightChild: _current > questions.length - 2
-                  ? null
-                  : BformButton(
-                      label: tr('testePlay.next'),
-                      colors: [Theme.of(context).colorScheme.primary],
-                      style: BformButtonStyle.outlined,
-                      onPressed: () => _goTo(_current + 1),
-                    ),
-            ),
     );
   }
 }
@@ -220,32 +250,24 @@ class _StartErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(tr('testePlay.title'))),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.lock_clock, size: 64),
-              const SizedBox(height: 16),
-              Text(message, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: () => context.canPop() ? context.pop() : context.goNamed('home'),
-                child: Text(tr('noDataScreen.goHome')),
-              ),
-            ],
-          ),
+    return AppScaffold(
+      title: tr('testePlay.title'),
+      body: EmptyState(
+        icon: Icons.lock_clock_rounded,
+        tone: AppTone.yellow,
+        message: message,
+        action: AppButton(
+          label: tr('noDataScreen.goHome'),
+          variant: AppButtonVariant.secondary,
+          onPressed: () => context.canPop() ? context.pop() : context.goNamed('home'),
         ),
       ),
     );
   }
 }
 
-class _TitleWidget extends StatelessWidget {
-  const _TitleWidget({required this.remaining});
+class _Countdown extends StatelessWidget {
+  const _Countdown({required this.remaining});
 
   final Duration remaining;
 
@@ -255,28 +277,24 @@ class _TitleWidget extends StatelessWidget {
     final minutes = safe.inMinutes.toString().padLeft(2, '0');
     final seconds = (safe.inSeconds % 60).toString().padLeft(2, '0');
     final urgent = safe.inSeconds <= 60;
-
+    final color = urgent ? context.palette.danger : context.palette.ink;
     return Container(
-      height: 50,
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer,
-        borderRadius: const BorderRadius.all(Radius.circular(20)),
-      ),
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(99)),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(tr('testePlay.title'), style: Theme.of(context).textTheme.titleMedium),
-          const Spacer(),
-          Icon(Icons.timer, color: urgent ? Colors.red : null),
-          const SizedBox(width: 4),
+          const Icon(Icons.timer_outlined, size: 18, color: Colors.white),
+          const SizedBox(width: 6),
           Text(
             '$minutes:$seconds',
             semanticsLabel: tr('testePlay.timeLeft'),
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: urgent ? Colors.red : null,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+            style: context.text.labelLarge!.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ],
       ),
@@ -284,62 +302,118 @@ class _TitleWidget extends StatelessWidget {
   }
 }
 
-class _QuestionWidget extends StatelessWidget {
-  const _QuestionWidget({
+class _QuestionDot extends StatelessWidget {
+  const _QuestionDot({required this.number, required this.current, required this.answered, required this.onTap});
+
+  final int number;
+  final bool current;
+  final bool answered;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final bg = current ? p.ink : (answered ? AppColors.primary : p.card);
+    final fg = current || answered ? Colors.white : p.muted;
+    return Material(
+      color: bg,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox.square(
+          dimension: 40,
+          child: Center(child: Text('$number', style: context.text.labelMedium!.copyWith(color: fg))),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuestionView extends StatelessWidget {
+  const _QuestionView({
     super.key,
+    required this.number,
     required this.question,
     required this.selectedAnswerId,
     required this.onSelected,
   });
 
+  final int number;
   final QuestionModel question;
   final String? selectedAnswerId;
-  final ValueChanged<String> onSelected;
+  final ValueChanged<String>? onSelected;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.lg, AppSpacing.page, AppSpacing.xl),
       children: [
-        Container(
-          constraints: const BoxConstraints(minHeight: 60),
-          width: double.infinity,
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary,
-            borderRadius: const BorderRadius.all(Radius.circular(10)),
-          ),
-          child: Center(
-            child: Text(
-              question.question,
-              style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 14),
-            ),
+        HeroCard(
+          label: tr('testePlay.question', namedArgs: {'number': '$number'}),
+          value: Text(
+            question.question,
+            style: context.text.titleLarge!.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
           ),
         ),
-        const SizedBox(height: 5),
-        Container(
-          decoration: const BoxDecoration(
-            color: Colors.black12,
-            borderRadius: BorderRadius.all(Radius.circular(10)),
+        const SizedBox(height: AppSpacing.lg),
+        for (final answer in question.answers) ...[
+          _AnswerOption(
+            line: answer.line,
+            text: answer.answer,
+            selected: answer.id == selectedAnswerId,
+            onTap: onSelected == null ? null : () => onSelected!(answer.id),
           ),
-          height: 250,
-          child: RadioGroup<String>(
-            groupValue: selectedAnswerId,
-            onChanged: (value) {
-              if (value != null) onSelected(value);
-            },
-            child: ListView.builder(
-              itemCount: question.answers.length,
-              itemBuilder: (context, index) {
-                final answer = question.answers[index];
-                return RadioListTile<String>(
-                  value: answer.id,
-                  title: Text('${answer.line} ) ${answer.answer}', style: const TextStyle(fontSize: 12)),
-                );
-              },
-            ),
-          ),
-        ),
+          const SizedBox(height: AppSpacing.md),
+        ],
       ],
+    );
+  }
+}
+
+class _AnswerOption extends StatelessWidget {
+  const _AnswerOption({required this.line, required this.text, required this.selected, this.onTap});
+
+  final String line;
+  final String text;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Semantics(
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: AppCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(14),
+        border: Border.all(color: selected ? AppColors.primary : Colors.transparent, width: 2),
+        child: Row(
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? AppColors.primary : p.cardMuted,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                line.toUpperCase(),
+                style: context.text.labelLarge!.copyWith(color: selected ? Colors.white : p.text, fontWeight: FontWeight.w800),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: Text(text, style: context.text.bodyLarge)),
+            Icon(
+              selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+              color: selected ? AppColors.primary : p.outline,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

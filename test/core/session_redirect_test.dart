@@ -25,7 +25,7 @@ void main() {
     expect(sessionRedirect(student, '/init'), '/home');
     expect(sessionRedirect(student, '/login'), '/home');
     expect(sessionRedirect(student, '/admin'), '/home');
-    expect(sessionRedirect(student, '/login/profile'), isNull);
+    expect(sessionRedirect(student, '/profile'), isNull);
     expect(sessionRedirect(student, '/testes/testesplay'), isNull);
   });
 

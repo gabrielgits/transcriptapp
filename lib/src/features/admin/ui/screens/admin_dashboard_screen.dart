@@ -2,6 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
+import 'package:transcriptapp/src/utils/score.dart';
+import 'package:transcriptapp/src/utils/settle.dart';
 
 import '../../domain/models/admin_views_models.dart';
 import '../view_models/admin_courses_view_model.dart';
@@ -15,49 +18,89 @@ import '../widgets/status_chips.dart';
 class AdminDashboardScreen extends ConsumerWidget {
   const AdminDashboardScreen({super.key});
 
+  Future<void> _refresh(WidgetRef ref) async {
+    ref.invalidate(staffCoursesProvider);
+    ref.invalidate(adminDashboardProvider);
+    await settle(ref.read(adminDashboardProvider.future));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final staff = ref.watch(staffIdentityProvider);
     final dashboard = ref.watch(adminDashboardProvider);
-    return AdminPage(
-      header: Row(
-        children: [
-          Expanded(
-            child: Text(
-              tr('admin.welcome', namedArgs: {'name': staff?.name ?? ''}),
-              style: Theme.of(context).textTheme.headlineSmall,
+    return AdminAsyncView<List<CourseDashboardModel>>(
+      value: dashboard,
+      onRetry: () => ref.invalidate(adminDashboardProvider),
+      data: (cards) => Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: AppSpacing.contentMaxWidth + adminGutter(context) * 2),
+          child: RefreshIndicator(
+            onRefresh: () => _refresh(ref),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: adminListPadding(context, top: AppSpacing.lg),
+              children: [
+                _OverviewHero(cards: cards),
+                if (cards.isEmpty)
+                  AdminEmptyState(message: tr('admin.courses.noCourses'), icon: Icons.class_outlined)
+                else
+                  for (final card in cards) _CourseBlock(card: card),
+              ],
             ),
           ),
-          IconButton(
-            tooltip: tr('admin.common.refresh'),
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              ref.invalidate(staffCoursesProvider);
-              ref.invalidate(adminDashboardProvider);
-            },
-          ),
-        ],
-      ),
-      body: AdminAsyncView<List<CourseDashboardModel>>(
-        value: dashboard,
-        onRetry: () => ref.invalidate(adminDashboardProvider),
-        data: (cards) => cards.isEmpty
-            ? AdminEmptyState(message: tr('admin.courses.noCourses'), icon: Icons.class_outlined)
-            : ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: cards.length,
-                itemBuilder: (context, i) => Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: _CourseCard(card: cards[i]),
-                ),
-              ),
+        ),
       ),
     );
   }
 }
 
-class _CourseCard extends ConsumerWidget {
-  const _CourseCard({required this.card});
+class _OverviewHero extends ConsumerWidget {
+  const _OverviewHero({required this.cards});
+
+  final List<CourseDashboardModel> cards;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final staff = ref.watch(staffIdentityProvider);
+    final students = cards.fold<int>(0, (n, c) => n + c.studentCount);
+    final openExams = cards.fold<int>(0, (n, c) => n + c.openExamCount);
+    final averages = [for (final c in cards) if (c.averageFinal != null) c.averageFinal!];
+    final average = averages.isEmpty ? null : averages.reduce((a, b) => a + b) / averages.length;
+
+    return HeroCard(
+      label: tr('admin.welcome', namedArgs: {'name': staff?.name ?? ''}),
+      trailing: Tooltip(
+        message: tr('admin.dashboard.overallInfo'),
+        triggerMode: TooltipTriggerMode.tap,
+        child: const Icon(Icons.info_outline_rounded, size: 20),
+      ),
+      value: average == null
+          ? Text('—', style: context.text.displaySmall!.copyWith(color: Colors.white))
+          : BigNumber(average, suffix: tr('home.outOf20')),
+      caption: Text(tr('admin.dashboard.overview', namedArgs: {
+        'courses': '${cards.length}',
+        'students': '$students',
+        'exams': '$openExams',
+      })),
+      actions: [
+        HeroButton(
+          label: tr('admin.lessons.create'),
+          icon: Icons.add_rounded,
+          onPressed: () => context.go('/admin/lessons'),
+        ),
+        HeroButton(
+          label: tr('admin.exams.create'),
+          icon: Icons.north_east_rounded,
+          primary: false,
+          onPressed: () => context.go('/admin/exams'),
+        ),
+      ],
+    );
+  }
+}
+
+class _CourseBlock extends ConsumerWidget {
+  const _CourseBlock({required this.card});
 
   final CourseDashboardModel card;
 
@@ -68,118 +111,63 @@ class _CourseCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
     final course = card.course;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final average = card.averageFinal;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          title: course.room.isEmpty ? course.name : '${course.name} · ${course.room}',
+          info: course.teacherName.isEmpty ? null : course.teacherName,
+          actionLabel: tr('admin.dashboard.openCourse'),
+          onViewAll: () => _open(context, ref, '/admin/students'),
+          padding: const EdgeInsets.only(top: AppSpacing.xxl, bottom: AppSpacing.md),
+        ),
+        StatRow(
           children: [
-            Text(course.name, style: text.titleLarge),
-            Text(
-              [
-                if (course.room.isNotEmpty) tr('admin.courses.roomValue', namedArgs: {'room': course.room}),
-                if (course.teacherName.isNotEmpty) course.teacherName,
-              ].join(' · '),
-              style: text.bodyMedium,
+            StatTile(
+              icon: Icons.people_rounded,
+              tone: AppTone.green,
+              label: tr('admin.dashboard.students'),
+              value: '${card.studentCount}',
+              onTap: () => _open(context, ref, '/admin/students'),
             ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                _Metric(
-                  icon: Icons.people_outline,
-                  label: tr('admin.dashboard.students'),
-                  value: '${card.studentCount}',
-                  onTap: () => _open(context, ref, '/admin/students'),
-                ),
-                _Metric(
-                  icon: Icons.quiz_outlined,
-                  label: tr('admin.dashboard.openExams'),
-                  value: '${card.openExamCount}',
-                  onTap: () => _open(context, ref, '/admin/exams'),
-                ),
-                _Metric(
-                  icon: Icons.grade_outlined,
-                  label: tr('admin.dashboard.averageFinal'),
-                  value: formatScore(card.averageFinal),
-                ),
-              ],
+            StatTile(
+              icon: Icons.quiz_rounded,
+              tone: AppTone.pink,
+              label: tr('admin.dashboard.openExams'),
+              value: '${card.openExamCount}',
+              onTap: () => _open(context, ref, '/admin/exams'),
             ),
-            const SizedBox(height: 16),
-            Text(tr('admin.dashboard.latestResults'), style: text.titleSmall),
-            const SizedBox(height: 4),
-            if (card.latestResults.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(tr('admin.dashboard.noResults'), style: text.bodySmall),
-              )
-            else
-              for (final r in card.latestResults)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(r.studentName.isEmpty ? r.teste.studentId : r.studentName),
-                  subtitle: Text('${r.teste.exam.name} · ${formatAdminDateTime(context, r.teste.finishedAt)}'),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(formatScore(r.teste.score), style: text.titleMedium),
-                      const SizedBox(width: 8),
-                      StatusTag(status: r.teste.status),
-                    ],
-                  ),
-                  onTap: () => _open(context, ref, '/admin/exams/${r.teste.examId}/tests/${r.teste.id}'),
-                ),
+            StatTile(
+              icon: Icons.insights_rounded,
+              tone: average == null ? AppTone.neutral : (average >= passMark ? AppTone.blue : AppTone.red),
+              label: tr('admin.dashboard.averageFinal'),
+              value: formatScore(average),
+              suffix: average == null ? null : '/ 20',
+            ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Metric extends StatelessWidget {
-  const _Metric({required this.icon, required this.label, required this.value, this.onTap});
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    return SizedBox(
-      width: 200,
-      child: Material(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Icon(icon, color: colors.primary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(value, style: text.headlineSmall),
-                      Text(label, style: text.bodySmall),
-                    ],
-                  ),
+        SectionHeader(title: tr('admin.dashboard.latestResults')),
+        if (card.latestResults.isEmpty)
+          AppCard(child: EmptyState(message: tr('admin.dashboard.noResults'), icon: Icons.assignment_outlined))
+        else
+          ResponsiveCardGrid(
+            minItemWidth: 420,
+            children: [
+              for (final r in card.latestResults)
+                ListRowCard(
+                  leading: AppAvatar(name: r.studentName, radius: 23),
+                  title: r.studentName.isEmpty ? r.teste.studentId : r.studentName,
+                  subtitle: '${r.teste.exam.name} • ${formatAdminDateTime(context, r.teste.finishedAt)}',
+                  value: formatScore(r.teste.score),
+                  valueColor: scoreColor(context, r.teste.score),
+                  trailing: StatusTag(status: r.teste.status),
+                  onTap: () => _open(context, ref, '/admin/exams/${r.teste.examId}/tests/${r.teste.id}'),
                 ),
-              ],
-            ),
+            ],
           ),
-        ),
-      ),
+      ],
     );
   }
 }

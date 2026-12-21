@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:transcriptapp/src/shared/widgets/form_widgets.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
+
 import '../../domain/models/admin_views_models.dart';
 import '../../domain/models/user_account_model.dart';
 import '../view_models/admin_lessons_view_model.dart';
@@ -12,50 +15,67 @@ import '../widgets/admin_formatters.dart';
 import '../widgets/admin_page.dart';
 
 /// A lesson: take attendance and give daily points.
-class AdminLessonScreen extends ConsumerWidget {
+class AdminLessonScreen extends ConsumerStatefulWidget {
   const AdminLessonScreen({super.key, required this.lessonId});
 
   final String lessonId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AdminLessonScreen> createState() => _AdminLessonScreenState();
+}
+
+class _AdminLessonScreenState extends ConsumerState<AdminLessonScreen> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final lessonId = widget.lessonId;
     return AdminAsyncView<LessonRosterModel>(
       value: ref.watch(lessonRosterProvider(lessonId)),
       onRetry: () => ref.invalidate(lessonRosterProvider(lessonId)),
-      data: (roster) => DefaultTabController(
-        length: 2,
-        child: AdminPage(
-          header: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(roster.lesson.summary, style: Theme.of(context).textTheme.titleLarge),
-              Text(formatAdminDate(context, roster.lesson.date)),
-              const SizedBox(height: 8),
-              TabBar(
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                tabs: [
-                  Tab(key: const ValueKey('tab-attendance'), text: tr('admin.attendance.title')),
-                  Tab(key: const ValueKey('tab-dailypoints'), text: tr('admin.dailypoints.title')),
-                ],
-              ),
-            ],
+      data: (roster) {
+        final header = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HeroCard(
+              style: HeroStyle.dark,
+              label: formatAdminDate(context, roster.lesson.date),
+              trailing: const Icon(Icons.event_note_rounded),
+              value: Text(roster.lesson.summary, style: context.text.headlineSmall!.copyWith(color: Colors.white)),
+              caption: Text(tr('admin.lessons.studentsCount', namedArgs: {'n': '${roster.students.length}'})),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            SegmentedTabs(
+              labels: [tr('admin.attendance.title'), tr('admin.dailypoints.title')],
+              selected: _tab,
+              onChanged: (i) => setState(() => _tab = i),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+        );
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: 900 + adminGutter(context) * 2),
+            child: roster.students.isEmpty
+                ? ListView(
+                    padding: adminListPadding(context, top: AppSpacing.lg),
+                    children: [
+                      header,
+                      AdminEmptyState(message: tr('admin.students.empty'), icon: Icons.people_outline_rounded),
+                    ],
+                  )
+                : _tab == 0
+                    ? _AttendanceTab(key: const ValueKey('tab-attendance'), lessonId: lessonId, roster: roster, header: header)
+                    : _DailypointsTab(key: const ValueKey('tab-dailypoints'), lessonId: lessonId, roster: roster, header: header),
           ),
-          body: roster.students.isEmpty
-              ? AdminEmptyState(message: tr('admin.students.empty'), icon: Icons.people_outline)
-              : TabBarView(
-                  children: [
-                    _AttendanceTab(lessonId: lessonId, roster: roster),
-                    _DailypointsTab(lessonId: lessonId, roster: roster),
-                  ],
-                ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
-/// Bottom bar with the save button of a sheet.
+/// Floating bar with the save button of a sheet.
 class _SaveBar extends StatelessWidget {
   const _SaveBar({required this.saving, required this.onSave, required this.info, this.saveKey});
 
@@ -66,23 +86,33 @@ class _SaveBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      elevation: 2,
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    final g = adminGutter(context);
+    return SafeArea(
+      top: false,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          children: [
-            Expanded(child: Text(info, style: Theme.of(context).textTheme.bodySmall)),
-            FilledButton.icon(
-              key: saveKey,
-              onPressed: saving ? null : onSave,
-              icon: saving
-                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.save_outlined),
-              label: Text(tr('admin.common.saveAll')),
-            ),
-          ],
+        padding: EdgeInsets.fromLTRB(g, AppSpacing.sm, g, AppSpacing.lg),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm),
+          decoration: BoxDecoration(
+            color: context.palette.ink,
+            borderRadius: AppRadius.lgAll,
+            boxShadow: AppShadows.soft(context.brightness),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(info, style: context.text.bodyMedium!.copyWith(color: Colors.white.withValues(alpha: 0.85))),
+              ),
+              FilledButton.icon(
+                key: saveKey,
+                onPressed: saving ? null : onSave,
+                icon: saving
+                    ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : const Icon(Icons.save_rounded, size: 20),
+                label: Text(tr('admin.common.saveAll')),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -90,10 +120,11 @@ class _SaveBar extends StatelessWidget {
 }
 
 class _AttendanceTab extends ConsumerStatefulWidget {
-  const _AttendanceTab({required this.lessonId, required this.roster});
+  const _AttendanceTab({super.key, required this.lessonId, required this.roster, required this.header});
 
   final String lessonId;
   final LessonRosterModel roster;
+  final Widget header;
 
   @override
   ConsumerState<_AttendanceTab> createState() => _AttendanceTabState();
@@ -113,57 +144,53 @@ class _AttendanceTabState extends ConsumerState<_AttendanceTab> {
   @override
   Widget build(BuildContext context) {
     final sheet = ref.watch(attendanceSheetProvider(widget.lessonId)).valueOrNull;
-    if (sheet == null) return const Center(child: CircularProgressIndicator());
+    if (sheet == null) return const LoadingState();
     final notifier = ref.read(attendanceSheetProvider(widget.lessonId).notifier);
     final present = sheet.values.where((s) => s == 'present').length;
     final students = widget.roster.students;
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Wrap(
-            spacing: 8,
-            children: [
-              OutlinedButton.icon(
-                onPressed: () => notifier.markAll('present'),
-                icon: const Icon(Icons.done_all),
-                label: Text(tr('admin.attendance.allPresent')),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => notifier.markAll('absent'),
-                icon: const Icon(Icons.remove_done),
-                label: Text(tr('admin.attendance.allAbsent')),
-              ),
-            ],
-          ),
-        ),
         Expanded(
           child: ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: students.length,
-            itemBuilder: (context, i) {
-              final s = students[i];
+            padding: adminListPadding(context, top: AppSpacing.lg).copyWith(bottom: AppSpacing.lg),
+            itemCount: students.length + 1,
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    widget.header,
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        AppButton(
+                          label: tr('admin.attendance.allPresent'),
+                          icon: Icons.done_all_rounded,
+                          variant: AppButtonVariant.secondary,
+                          onPressed: () => notifier.markAll('present'),
+                        ),
+                        AppButton(
+                          label: tr('admin.attendance.allAbsent'),
+                          icon: Icons.remove_done_rounded,
+                          variant: AppButtonVariant.secondary,
+                          onPressed: () => notifier.markAll('absent'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                );
+              }
+              final s = students[index - 1];
               final status = sheet[s.id] ?? 'present';
               return _StudentRow(
                 student: s,
                 saved: widget.roster.attendances.containsKey(s.id),
-                trailing: SegmentedButton<String>(
+                trailing: _PresenceToggle(
                   key: ValueKey('attendance-${s.id}'),
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: 'present',
-                      icon: const Icon(Icons.check),
-                      label: Text(tr('admin.attendance.present')),
-                    ),
-                    ButtonSegment(
-                      value: 'absent',
-                      icon: const Icon(Icons.close),
-                      label: Text(tr('admin.attendance.absent')),
-                    ),
-                  ],
-                  selected: {status},
-                  onSelectionChanged: (v) => notifier.setStatus(s.id, v.first),
+                  status: status,
+                  onChanged: (v) => notifier.setStatus(s.id, v),
                 ),
               );
             },
@@ -181,10 +208,11 @@ class _AttendanceTabState extends ConsumerState<_AttendanceTab> {
 }
 
 class _DailypointsTab extends ConsumerStatefulWidget {
-  const _DailypointsTab({required this.lessonId, required this.roster});
+  const _DailypointsTab({super.key, required this.lessonId, required this.roster, required this.header});
 
   final String lessonId;
   final LessonRosterModel roster;
+  final Widget header;
 
   @override
   ConsumerState<_DailypointsTab> createState() => _DailypointsTabState();
@@ -204,7 +232,7 @@ class _DailypointsTabState extends ConsumerState<_DailypointsTab> {
   @override
   Widget build(BuildContext context) {
     final sheet = ref.watch(dailypointSheetProvider(widget.lessonId)).valueOrNull;
-    if (sheet == null) return const Center(child: CircularProgressIndicator());
+    if (sheet == null) return const LoadingState();
     final notifier = ref.read(dailypointSheetProvider(widget.lessonId).notifier);
     final students = widget.roster.students;
     final graded = sheet.values.whereType<int>().length;
@@ -212,10 +240,11 @@ class _DailypointsTabState extends ConsumerState<_DailypointsTab> {
       children: [
         Expanded(
           child: ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: students.length,
-            itemBuilder: (context, i) {
-              final s = students[i];
+            padding: adminListPadding(context, top: AppSpacing.lg).copyWith(bottom: AppSpacing.lg),
+            itemCount: students.length + 1,
+            itemBuilder: (context, index) {
+              if (index == 0) return widget.header;
+              final s = students[index - 1];
               return _StudentRow(
                 student: s,
                 saved: widget.roster.dailypoints.containsKey(s.id),
@@ -294,12 +323,13 @@ class _PointFieldState extends State<_PointField> {
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(2)],
         textAlign: TextAlign.center,
+        style: context.text.titleMedium,
         decoration: InputDecoration(
           isDense: true,
           hintText: '0–20',
           suffixText: '/20',
           errorText: _error,
-          border: const OutlineInputBorder(),
+          errorMaxLines: 2,
         ),
         onChanged: _changed,
       ),
@@ -316,27 +346,40 @@ class _StudentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: AppCard(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 12),
         child: Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
-          runSpacing: 8,
+          runSpacing: AppSpacing.sm,
           children: [
             ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 200),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    saved ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
-                    size: 18,
-                    color: saved ? colors.primary : colors.outline,
+                  AppAvatar(name: student.name, photo: student.photo, radius: 20),
+                  const SizedBox(width: AppSpacing.md),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(student.name, style: context.text.titleSmall),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            saved ? Icons.cloud_done_rounded : Icons.cloud_off_rounded,
+                            size: 14,
+                            color: saved ? context.palette.success : context.palette.muted,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(tr(saved ? 'admin.lessons.saved' : 'admin.lessons.notSaved'), style: context.text.bodySmall),
+                        ],
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Text(student.name),
                 ],
               ),
             ),
@@ -344,6 +387,50 @@ class _StudentRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Present / absent toggle in the template's segmented style.
+class _PresenceToggle extends StatelessWidget {
+  const _PresenceToggle({super.key, required this.status, required this.onChanged});
+
+  final String status;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    Widget option(String value, IconData icon, String label, Color color) {
+      final selected = status == value;
+      return Material(
+        color: selected ? color : p.cardMuted,
+        borderRadius: AppRadius.smAll,
+        child: InkWell(
+          borderRadius: AppRadius.smAll,
+          onTap: () => onChanged(value),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 18, color: selected ? Colors.white : p.muted),
+                const SizedBox(width: 6),
+                Text(label, style: context.text.labelLarge!.copyWith(color: selected ? Colors.white : p.muted)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        option('present', Icons.check_rounded, tr('admin.attendance.present'), p.success),
+        const SizedBox(width: AppSpacing.sm),
+        option('absent', Icons.close_rounded, tr('admin.attendance.absent'), p.danger),
+      ],
     );
   }
 }

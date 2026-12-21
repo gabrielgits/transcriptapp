@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:transcriptapp/src/features/auth/domain/models/course_model.dart';
 
 import '../view_models/admin_courses_view_model.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
+
 import 'admin_async_view.dart';
+import 'admin_page.dart';
 
 /// Header dropdown choosing the course of the course-scoped sections.
 class CourseSelector extends ConsumerWidget {
@@ -15,17 +18,20 @@ class CourseSelector extends ConsumerWidget {
     final courses = ref.watch(staffCoursesProvider).valueOrNull ?? const <CourseModel>[];
     final selected = ref.watch(selectedCourseProvider).valueOrNull;
     if (courses.isEmpty || selected == null) return const SizedBox.shrink();
-    return SizedBox(
+    return AdminToolbarField(
       width: 320,
       child: DropdownButtonFormField<String>(
         key: ValueKey('admin-course-selector-${selected.id}'),
         initialValue: selected.id,
         isExpanded: true,
+        borderRadius: AppRadius.mdAll,
+        icon: const Icon(Icons.keyboard_arrow_down_rounded),
         decoration: InputDecoration(
           isDense: true,
+          fillColor: context.palette.card,
           labelText: tr('admin.courses.course'),
-          prefixIcon: const Icon(Icons.class_outlined),
-          border: const OutlineInputBorder(),
+          prefixIcon: const Icon(Icons.class_outlined, size: 20),
+          contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
         ),
         items: [
           for (final c in courses)

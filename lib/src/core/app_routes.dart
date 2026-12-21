@@ -22,7 +22,9 @@ import 'package:transcriptapp/src/features/auth/ui/screens/signup_view.dart';
 import 'package:transcriptapp/src/features/auth/ui/view_models/session_view_model.dart';
 import 'package:transcriptapp/src/features/dailypoints/ui/screens/dailypoints_list_screen.dart';
 import 'package:transcriptapp/src/features/home/ui/screens/app_init.dart';
+import 'package:transcriptapp/src/features/home/ui/screens/about_screen.dart';
 import 'package:transcriptapp/src/features/home/ui/screens/home_screen.dart';
+import 'package:transcriptapp/src/features/home/ui/screens/student_shell.dart';
 import 'package:transcriptapp/src/features/notifications/ui/screens/notifications_screen.dart';
 import 'package:transcriptapp/src/features/testes/domain/models/teste_model.dart';
 import 'package:transcriptapp/src/features/testes/ui/screens/teste_play_screen.dart';
@@ -56,11 +58,15 @@ String? sessionRedirect(SessionState session, String location) {
   }
 }
 
+/// Root navigator: full-screen pages pushed above the student shell.
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ValueNotifier<SessionState>(ref.read(sessionProvider));
   ref.listen<SessionState>(sessionProvider, (_, next) => session.value = next);
 
   final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/init',
     refreshListenable: session,
     redirect: (context, state) => sessionRedirect(session.value, state.matchedLocation),
@@ -69,11 +75,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/init',
         name: 'init',
         builder: (context, state) => const AppInit(),
-      ),
-      GoRoute(
-        path: '/home',
-        name: 'home',
-        builder: (context, state) => const HomeScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) => AdminShell(location: state.uri.path, child: child),
@@ -156,64 +157,95 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             name: 'signup',
             builder: (context, state) => const SignupView(),
           ),
-          GoRoute(
-            path: 'changepassword',
-            name: 'changepassword',
-            builder: (context, state) => const ChangePasswordView(),
-          ),
-          GoRoute(
-            path: 'profile',
-            name: 'profile',
-            builder: (context, state) => const ProfileView(),
-            routes: [
-              GoRoute(
-                path: 'edit',
-                name: 'profile-edit',
-                builder: (context, state) => const EditProfileView(),
-              ),
-            ],
-          ),
+        ],
+      ),
+      // Student area: the five tabs share the floating bottom navigation.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => StudentShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/home',
+              name: 'home',
+              builder: (context, state) => const HomeView(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/attendances',
+              name: 'attendances',
+              builder: (context, state) => const AttendancesListScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/testes',
+              name: 'testes',
+              builder: (context, state) => const TestesListScreen(),
+              routes: [
+                GoRoute(
+                  path: 'testesdetail',
+                  name: 'testes-detail',
+                  parentNavigatorKey: rootNavigatorKey,
+                  redirect: (context, state) => state.extra is Map ? null : '/testes',
+                  builder: (context, state) {
+                    final teste = (state.extra! as Map)['teste'] as TesteModel;
+                    return TesteDetailPage(teste: teste);
+                  },
+                ),
+                GoRoute(
+                  path: 'testesplay',
+                  name: 'testes-play',
+                  parentNavigatorKey: rootNavigatorKey,
+                  redirect: (context, state) => state.extra is Map ? null : '/testes',
+                  builder: (context, state) {
+                    final testeId = (state.extra! as Map)['testeId'] as String;
+                    return TestePlayScreen(testeId: testeId);
+                  },
+                ),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/dailypoints',
+              name: 'dailypoints',
+              builder: (context, state) => const DailypointsListScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/profile',
+              name: 'profile',
+              builder: (context, state) => const ProfileView(),
+              routes: [
+                GoRoute(
+                  path: 'edit',
+                  name: 'profile-edit',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (context, state) => const EditProfileView(),
+                ),
+                GoRoute(
+                  path: 'password',
+                  name: 'changepassword',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (context, state) => const ChangePasswordView(),
+                ),
+                GoRoute(
+                  path: 'about',
+                  name: 'about',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (context, state) => const AboutScreen(),
+                ),
+              ],
+            ),
+          ]),
         ],
       ),
       GoRoute(
         path: '/notifications',
         name: 'notifications',
         builder: (context, state) => const NotificationsScreen(),
-      ),
-      GoRoute(
-        path: '/attendances',
-        name: 'attendances',
-        builder: (context, state) => const AttendancesListScreen(),
-      ),
-      GoRoute(
-        path: '/dailypoints',
-        name: 'dailypoints',
-        builder: (context, state) => const DailypointsListScreen(),
-      ),
-      GoRoute(
-        path: '/testes',
-        name: 'testes',
-        builder: (context, state) => const TestesListScreen(),
-        routes: [
-          GoRoute(
-            path: 'testesdetail',
-            name: 'testes-detail',
-            redirect: (context, state) => state.extra is Map ? null : '/testes',
-            builder: (context, state) {
-              final teste = (state.extra! as Map)['teste'] as TesteModel;
-              return TesteDetailPage(teste: teste);
-            },
-          ),
-          GoRoute(
-            path: 'testesplay',
-            name: 'testes-play',
-            redirect: (context, state) => state.extra is Map ? null : '/testes',
-            builder: (context, state) {
-              final testeId = (state.extra! as Map)['testeId'] as String;
-              return TestePlayScreen(testeId: testeId);
-            },
-          ),
-        ],
       ),
     ],
   );

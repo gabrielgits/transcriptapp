@@ -1,30 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-
-/// Small coloured label.
-class AdminTag extends StatelessWidget {
-  const AdminTag({super.key, required this.label, required this.background, required this.foreground, this.icon});
-
-  final String label;
-  final Color background;
-  final Color foreground;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[Icon(icon, size: 14, color: foreground), const SizedBox(width: 4)],
-          Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: foreground)),
-        ],
-      ),
-    );
-  }
-}
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
+import 'package:transcriptapp/src/utils/score.dart';
 
 /// Exam (`pending` / `ongoing` / `finished`) or test (+ `missing`) status.
 class StatusTag extends StatelessWidget {
@@ -34,15 +11,8 @@ class StatusTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final (bg, fg, icon) = switch (status) {
-      'pending' => (colors.secondaryContainer, colors.onSecondaryContainer, Icons.schedule),
-      'ongoing' => (colors.primaryContainer, colors.onPrimaryContainer, Icons.play_arrow),
-      'finished' => (colors.tertiaryContainer, colors.onTertiaryContainer, Icons.check),
-      'missing' => (colors.errorContainer, colors.onErrorContainer, Icons.close),
-      _ => (colors.surfaceContainerHighest, colors.onSurfaceVariant, Icons.help_outline),
-    };
-    return AdminTag(label: tr('admin.status.$status'), background: bg, foreground: fg, icon: icon);
+    final (tone, icon) = statusStyle(status);
+    return StatusPill(label: tr('admin.status.$status'), tone: tone, icon: icon);
   }
 }
 
@@ -54,11 +24,9 @@ class AccountStatusTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return AdminTag(
+    return StatusPill(
       label: tr(active ? 'admin.accounts.active' : 'admin.accounts.inactive'),
-      background: active ? colors.primaryContainer : colors.errorContainer,
-      foreground: active ? colors.onPrimaryContainer : colors.onErrorContainer,
+      tone: active ? AppTone.green : AppTone.red,
     );
   }
 }
@@ -71,11 +39,9 @@ class RoleTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return AdminTag(
+    return StatusPill(
       label: tr('admin.roles.$role'),
-      background: role == 'admin' ? colors.tertiaryContainer : colors.secondaryContainer,
-      foreground: role == 'admin' ? colors.onTertiaryContainer : colors.onSecondaryContainer,
+      tone: switch (role) { 'admin' => AppTone.purple, 'teacher' => AppTone.blue, _ => AppTone.neutral },
     );
   }
 }

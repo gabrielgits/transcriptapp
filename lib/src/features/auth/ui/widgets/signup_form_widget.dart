@@ -1,8 +1,9 @@
-import 'package:bform/bform.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:transcriptapp/src/shared/widgets/error_message.dart';
+import 'package:transcriptapp/src/shared/widgets/form_widgets.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
 
 import '../view_models/auth_view_model.dart';
 
@@ -17,6 +18,7 @@ class SignupFormWidget extends StatelessWidget {
     required this.onCourseChanged,
     required this.onSubmit,
     required this.goToLogin,
+    this.loading = false,
   });
 
   final TextEditingController tecName;
@@ -27,62 +29,62 @@ class SignupFormWidget extends StatelessWidget {
   final ValueChanged<String?> onCourseChanged;
   final VoidCallback onSubmit;
   final VoidCallback goToLogin;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
-    const space = 20.0;
-    return BformForm(
-      border: Border.all(color: Theme.of(context).colorScheme.primary),
-      child: Column(
+    return AutofillGroup(
+      child: FormFields(
         children: [
-          BformTextInput(
+          AppTextInput(
             label: tr('signup.name'),
-            icon: const Icon(Icons.person),
+            icon: Icons.person_outline_rounded,
             controller: tecName,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.name],
           ),
-          const SizedBox(height: space),
-          BformTextInput(
+          AppTextInput(
             label: tr('signup.phone'),
             textInputType: TextInputType.phone,
-            icon: const Icon(Icons.phone),
+            icon: Icons.phone_outlined,
             controller: tecPhone,
-            hintText: 'Ex: 923123456',
+            hintText: tr('login.phoneHint'),
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.telephoneNumber],
           ),
-          const SizedBox(height: space),
           _CoursePicker(courseId: courseId, onChanged: onCourseChanged),
-          const SizedBox(height: space),
-          BformTextInput(
+          AppTextInput(
             label: tr('signup.password'),
             textInputType: TextInputType.visiblePassword,
             obscureText: true,
-            icon: const Icon(Icons.lock),
+            icon: Icons.lock_outline_rounded,
             controller: tecPassword,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.newPassword],
           ),
-          const SizedBox(height: space),
-          BformTextInput(
+          AppTextInput(
             label: tr('signup.confirmPassword'),
             textInputType: TextInputType.visiblePassword,
             obscureText: true,
-            icon: const Icon(Icons.lock_clock_sharp),
+            icon: Icons.verified_user_outlined,
             controller: tecConfirmPassword,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => onSubmit(),
           ),
-          const SizedBox(height: space),
-          BformButton(
+          const SizedBox(height: AppSpacing.xs),
+          AppButton(
             label: tr('signup.btnSignUp'),
-            colors: [Theme.of(context).colorScheme.secondary],
-            textColor: Colors.white,
-            fontSize: 20,
+            icon: Icons.person_add_alt_1_rounded,
+            expand: true,
+            loading: loading,
             onPressed: onSubmit,
           ),
-          const SizedBox(height: space),
-          BformDivider(child: Text(tr('signup.or'))),
-          const SizedBox(height: space),
-          BformButton(
+          AppDivider(child: Text(tr('signup.or'))),
+          AppButton(
             label: tr('signup.btnLogin'),
-            colors: [Theme.of(context).colorScheme.primary],
-            textColor: Colors.white,
-            fontSize: 20,
-            onPressed: goToLogin,
+            variant: AppButtonVariant.secondary,
+            expand: true,
+            onPressed: loading ? null : goToLogin,
           ),
         ],
       ),
@@ -100,32 +102,33 @@ class _CoursePicker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ref.watch(courseCatalogProvider).when(
-          loading: () => const LinearProgressIndicator(),
+          loading: () => const LoadingState(compact: true),
           error: (error, _) => Row(
             children: [
-              Expanded(child: Text(errorMessage(error))),
+              Expanded(child: Text(errorMessage(error), style: context.text.bodySmall)),
               IconButton(
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(Icons.refresh_rounded),
                 onPressed: () => ref.invalidate(courseCatalogProvider),
               ),
             ],
           ),
           data: (courses) {
-            if (courses.isEmpty) return Text(tr('signup.noCourses'));
+            if (courses.isEmpty) return Text(tr('signup.noCourses'), style: context.text.bodySmall);
             return DropdownButtonFormField<String>(
               initialValue: courseId,
               isExpanded: true,
+              borderRadius: AppRadius.mdAll,
+              icon: const Icon(Icons.keyboard_arrow_down_rounded),
               decoration: InputDecoration(
                 labelText: tr('signup.course'),
-                prefixIcon: const Icon(Icons.school),
-                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.school_outlined, size: 20),
               ),
               items: [
                 for (final course in courses)
                   DropdownMenuItem(
                     value: course.id,
                     child: Text(
-                      course.room.isEmpty ? course.name : '${course.name} - ${course.room}',
+                      course.room.isEmpty ? course.name : '${course.name} · ${course.room}',
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

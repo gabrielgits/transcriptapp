@@ -18,12 +18,19 @@
     "noAccount": "Hey, you don't have an account yet. You can create one right now.",
     "category": "Category",
     "dailyPoint": "Daily Point",
-    "examsPoints": "Last Exams",
+    "examsPoints": "Latest tests",
     "average": "Final Average",
     "attendances": "Attendances",
     "totalPoints": "Total Points",
     "reviews": "Send us your reviews",
-    "touch": "Touch to get more information"
+    "summary": "Summary",
+    "summaryInfo": "Attendance rate and average of your daily points.",
+    "outOf20": "/ 20",
+    "takeTest": "Take a test",
+    "myGrades": "Daily points",
+    "records": "{count} records",
+    "noTestes": "No closed tests yet.",
+    "about": "About the app"
   },
   "login": {
     "title": "Login",
@@ -32,14 +39,15 @@
     "password": "Password",
     "forgotPassword": "Forgot Password?",
     "btnLogin": "Login",
-    "btnSignUp": "Sign Up",
+    "btnSignUp": "Create account",
     "google": "Signin with google",
     "facebbok": "Signin with Facebook",
-    "or": "don't have an account",
+    "or": "or",
     "failed": "Login failed. Please try again.",
     "changePassword": "Change Password",
     "phoneHint": "Ex: 923123456",
-    "forgotPasswordInfo": "Please ask your teacher to reset your password."
+    "forgotPasswordInfo": "Please ask your teacher to reset your password.",
+    "welcome": "Welcome back"
   },
   "profile": {
     "title": "My Profile",
@@ -48,7 +56,13 @@
     "countAll": "Classes",
     "teacher": "Teacher",
     "changePassword": "Change Password",
-    "edit": "Edit Profile"
+    "edit": "Edit Profile",
+    "student": "Student",
+    "account": "Account",
+    "more": "More",
+    "personalDetails": "Personal details",
+    "about": "About",
+    "signoutConfirm": "Do you want to sign out of your account?"
   },
   "changePwd": {
     "title": "Change Password",
@@ -78,7 +92,13 @@
     "date": "Date",
     "countPresent": "Number of Present",
     "countAbsent": "Number of Absent",
-    "countAll": "Classes"
+    "countAll": "Classes",
+    "rate": "Attendance rate",
+    "rateInfo": "Share of lessons you attended.",
+    "summary": "{present} present • {absent} absent • {all} lessons",
+    "log": "Lesson log",
+    "logInfo": "Most recent lessons first.",
+    "empty": "No attendance records yet."
   },
   "dailypoints": {
     "title": "Daily Points",
@@ -88,14 +108,26 @@
     "bad": "Bad",
     "normal": "Normal",
     "good": "Good",
-    "veryGood": "Very Good"
+    "veryGood": "Very Good",
+    "average": "Daily points average",
+    "history": "History",
+    "info": "Points given by your teacher in each lesson (0 to 20).",
+    "empty": "No daily points yet."
   },
   "testes": {
-    "title": "Exams",
+    "title": "Tests",
     "classeNumber": "Classe Number",
     "score": "Score",
     "date": "Date",
-    "average": "Average"
+    "average": "Tests average",
+    "open": "Open",
+    "closed": "Closed",
+    "averageCaption": "Average of {count} tests counting towards the final grade",
+    "openTitle": "Tests to take",
+    "closedTitle": "Results",
+    "openInfo": "A test can be started once the teacher opens the exam.",
+    "noOpen": "You have no tests to take.",
+    "noClosed": "No results yet."
   },
   "status": {
     "pending": "Pending",
@@ -113,9 +145,9 @@
     "read": "Read"
   },
   "student": {
-    "testesAverage": "Exams Average",
+    "testesAverage": "Tests",
     "attendancesPercent": "Attendances Percent",
-    "dailypointsAverageFinal": "Adcional daily points",
+    "dailypointsAverageFinal": "Bonus",
     "finalAverage": "Final Average"
   },
   "testeDetails": {
@@ -138,7 +170,9 @@
     "noAnswers": "No answers were submitted.",
     "noAnswer": "No answer",
     "yourAnswer": "Your answer",
-    "correctAnswer": "Correct answer"
+    "correctAnswer": "Correct answer",
+    "correctCount": "{correct} of {total} correct answers",
+    "finishedAt": "Submitted"
   },
   "testePlay": {
     "title": "Teste Play",
@@ -154,7 +188,10 @@
     "timeOver": "The time for this test is over.",
     "expired": "Time is over: the test was closed as missing.",
     "noQuestions": "This test has no questions.",
-    "timeLeft": "Time left"
+    "timeLeft": "Time left",
+    "questionOf": "Question {current} of {total}",
+    "answered": "{count}/{total} answered",
+    "question": "Question {number}"
   },
   "noDataScreen": {
     "search": "There is no data to show",
@@ -176,7 +213,8 @@
     "unauthenticated": "Please sign in again.",
     "notFound": "Not found.",
     "invalidImage": "Only JPEG, PNG or WebP images are allowed.",
-    "imageTooLarge": "The image must be smaller than 2 MB."
+    "imageTooLarge": "The image must be smaller than 2 MB.",
+    "profileMissingTitle": "Profile not found"
   },
   "signup": {
     "title": "Sign Up",
@@ -187,7 +225,7 @@
     "password": "Password",
     "confirmPassword": "Confirm Password",
     "btnSignUp": "Sign Up",
-    "or": "already have an account",
+    "or": "or",
     "btnLogin": "Login",
     "selectCourse": "Please select your course.",
     "notMatch": "Password and Confirm Password don't match",
@@ -200,7 +238,8 @@
     "save": "Save",
     "saved": "Profile updated",
     "photoUpdated": "Photo updated",
-    "invalidName": "The name must have between 1 and 64 characters."
+    "invalidName": "The name must have between 1 and 64 characters.",
+    "photoHint": "Tap the photo to change it"
   },
   "admin": {
     "title": "Administration",
@@ -213,7 +252,8 @@
       "students": "Students",
       "lessons": "Lessons",
       "exams": "Exams",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "more": "More"
     },
     "roles": {
       "student": "Student",
@@ -265,7 +305,10 @@
       "openExams": "Published / open exams",
       "averageFinal": "Average final score",
       "latestResults": "Latest results",
-      "noResults": "No submitted tests yet."
+      "noResults": "No submitted tests yet.",
+      "openCourse": "Open",
+      "overallInfo": "Average final grade across your classes.",
+      "overview": "{courses} classes • {students} students • {exams} open tests"
     },
     "courses": {
       "course": "Course",
@@ -320,7 +363,9 @@
       "testesAverage": "Tests average",
       "attendances": "Attendance",
       "dailypointsAverage": "Daily points average",
-      "dailypointsBonus": "Daily points bonus"
+      "dailypointsBonus": "Daily points bonus",
+      "bonusCaption": "Includes +{bonus} from daily points",
+      "finalAverageShort": "Average"
     },
     "lessons": {
       "create": "New lesson",
@@ -329,7 +374,10 @@
       "deleteConfirm": "Delete the lesson \"{name}\" with its attendance and daily points? Exams linked to it keep a copy of its summary.",
       "summary": "Summary",
       "date": "Date",
-      "empty": "This course has no lessons yet."
+      "empty": "This course has no lessons yet.",
+      "studentsCount": "{n} students",
+      "saved": "Saved",
+      "notSaved": "Not saved"
     },
     "attendance": {
       "title": "Attendance",
@@ -374,7 +422,8 @@
         "pending": "Published: students see it but cannot start it yet. Questions can be edited.",
         "ongoing": "Open: students can start and submit it. Questions are locked.",
         "finished": "Closed: corrections are visible to students."
-      }
+      },
+      "exam": "Test"
     },
     "questions": {
       "title": "Questions",
@@ -407,7 +456,8 @@
       "scoreValue": "Score {score}",
       "noAnswers": "No answers were submitted.",
       "correctAnswer": "Correct answer",
-      "chosen": "Chosen"
+      "chosen": "Chosen",
+      "submitted": "Submitted"
     },
     "notifications": {
       "create": "Send notification",
@@ -420,6 +470,24 @@
       "empty": "No notifications sent to this course.",
       "delete": "Delete notification",
       "deleteConfirm": "Delete this notification? The student will no longer see it."
+    },
+    "navShort": {
+      "dashboard": "Home",
+      "courses": "Classes",
+      "staff": "Staff",
+      "students": "Students",
+      "lessons": "Lessons",
+      "exams": "Tests",
+      "notifications": "Alerts"
+    },
+    "sectionHint": {
+      "dashboard": "Overview of your classes",
+      "courses": "Classes, rooms and teachers",
+      "staff": "Teachers and administrators",
+      "students": "Students of the selected class",
+      "lessons": "Attendance and daily points per lesson",
+      "exams": "Create, open and close tests",
+      "notifications": "Messages sent to students"
     }
   },
   "notifications": {
@@ -427,5 +495,22 @@
     "error": "Error loading notifications",
     "empty": "You have no notifications",
     "newTest": "New test available"
+  },
+  "ui": {
+    "viewAll": "View all",
+    "retry": "Try again"
+  },
+  "nav": {
+    "home": "Home",
+    "attendances": "Attendance",
+    "testes": "Tests",
+    "dailypoints": "Points",
+    "profile": "Profile"
+  },
+  "about": {
+    "version": "Version",
+    "school": "Your school, always at hand.",
+    "call": "Call support",
+    "email": "Send us an e-mail"
   }
 }

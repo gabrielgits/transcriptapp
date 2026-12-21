@@ -1,106 +1,77 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:transcriptapp/src/utils/helpers.dart';
-import 'package:transcriptapp/src/shared/screens/no_data_view.dart';
-import 'package:transcriptapp/src/shared/screens/show_error_view.dart';
-import 'package:transcriptapp/src/shared/widgets/custom_appbar_widget.dart';
-import 'package:transcriptapp/src/shared/widgets/loading_widget.dart';
+import 'package:transcriptapp/src/features/home/ui/widgets/student_page.dart';
+import 'package:transcriptapp/src/shared/widgets/error_message.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
+import 'package:transcriptapp/src/utils/settle.dart';
 
 import '../../domain/models/teste_model.dart';
 import '../view_models/testes_view_models.dart';
-import '../widgets/icon_status_widget.dart';
+import '../widgets/teste_row.dart';
 
-class TestesListScreen extends ConsumerWidget {
+/// Tests tab: open / closed segments and the average of the closed tests.
+class TestesListScreen extends ConsumerStatefulWidget {
   const TestesListScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final controller = ref.watch(getAllTestesViewModelProvider);
-
-    return Scaffold(
-      appBar: CustomAppbarWidget(
-        title: tr('testes.title'),
-      ),
-      body: controller.when(
-        loading: () => const Center(child: LoadingWidget()),
-        error: (error, _) => ShowErrorView(
-          title: 'Error on get testes',
-          detail: error.toString(),
-          onPressed: () => {},
-        ),
-        data: (testes) {
-          if (testes.isEmpty) {
-            return NoDataView(title: tr('testes.title'));
-          }
-          return ListView.builder(
-            itemCount: testes.length,
-            itemBuilder: (context, index) {
-              final teste = testes[index];
-
-              return Container(
-                margin: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: ListTile(
-                  // leading: const CircleAvatar(
-                  //   backgroundImage:
-                  //       AssetImage('assets/images/icons/app_icon.png'),
-                  // ),
-                  title: Text(teste.exam.name),
-                  subtitle: Text(
-                      '${tr('testes.date')}: ${dateHelper(date: teste.createdAt.toString())} - ${tr('testes.score')}: ${teste.score.toStringAsFixed(1)}',
-                      style: Theme.of(context).textTheme.labelSmall),
-                  trailing: Column(
-                    children: [
-                      IconStatusWidget(status: teste.status),
-                      Text(
-                        tr('status.${teste.status}'),
-                        style: const TextStyle(fontSize: 8),
-                      ),
-                    ],
-                  ),
-                  onTap: () {
-                    context.pushNamed(
-                      'testes-detail',
-                      extra: {'teste': teste},
-                    );
-                  },
-                ),
-              );
-            },
-          );
-        },
-      ),
-      bottomNavigationBar: Container(
-        height: 30,
-        color: Theme.of(context).colorScheme.primaryContainer,
-        child: Center(
-          child: Builder(
-            builder: (context) {
-              final testes = ref.watch(getAllTestesViewModelProvider).value;
-              return Text(
-                "${tr('testes.average')} : ${_averageScore(testes).toStringAsFixed(1)} ${tr('testes.score')}",
-                style: Theme.of(context).textTheme.titleSmall,
-              );
-            }
-          ),
-        ),
-      ),
-    );
-  }
+  ConsumerState<TestesListScreen> createState() => _TestesListScreenState();
 }
 
-double _averageScore(List<TesteModel>? testes) {
-  if (testes == null || testes.isEmpty) {
-    return 0;
+class _TestesListScreenState extends ConsumerState<TestesListScreen> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final testesAsync = ref.watch(getAllTestesViewModelProvider);
+    final testes = testesAsync.valueOrNull ?? const <TesteModel>[];
+    final open = [for (final t in testes) if (t.isOpen) t];
+    final closed = [for (final t in testes) if (t.isClosed) t];
+    final scored = [for (final t in closed) if (!t.excludeFromAverage) t];
+    final average = scored.isEmpty ? 0.0 : scored.fold<double>(0, (s, t) => s + t.score) / scored.length;
+
+    return StudentPage(
+      title: tr('testes.title'),
+      onRefresh: () async {
+        ref.invalidate(getAllTestesViewModelProvider);
+        await settle(ref.read(getAllTestesViewModelProvider.future));
+      },
+      children: [
+        SegmentedTabs(
+          labels: [
+            '${tr('testes.open')} (${open.length})',
+            '${tr('testes.closed')} (${closed.length})',
+          ],
+          selected: _tab,
+          onChanged: (i) => setState(() => _tab = i),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        HeroCard(
+          label: tr('testes.average'),
+          value: BigNumber(average, suffix: tr('home.outOf20')),
+          caption: Text(tr('testes.averageCaption', namedArgs: {'count': '${scored.length}'})),
+          trailing: const Icon(Icons.insights_rounded),
+        ),
+        SectionHeader(
+          title: _tab == 0 ? tr('testes.openTitle') : tr('testes.closedTitle'),
+          info: _tab == 0 ? tr('testes.openInfo') : null,
+        ),
+        AsyncStateView<List<TesteModel>>(
+          value: testesAsync,
+          errorMessage: errorMessage,
+          onRetry: () => ref.invalidate(getAllTestesViewModelProvider),
+          data: (_) {
+            final list = _tab == 0 ? open : closed;
+            if (list.isEmpty) {
+              return EmptyState(
+                message: tr(_tab == 0 ? 'testes.noOpen' : 'testes.noClosed'),
+                icon: _tab == 0 ? Icons.event_available_rounded : Icons.assignment_outlined,
+              );
+            }
+            return CardColumn(children: [for (final t in list) TesteRow(teste: t)]);
+          },
+        ),
+      ],
+    );
   }
-  double sum = 0;
-  for (TesteModel teste in testes) {
-    sum += teste.score;
-  }
-  return sum / testes.length;
 }

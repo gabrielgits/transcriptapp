@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:transcriptapp/src/shared/widgets/error_message.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
 import 'package:transcriptapp/src/utils/app_exception.dart';
 
 import '../../domain/models/answer_model.dart';
@@ -19,23 +20,24 @@ class StudentAnswersReviewWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(studentAnswersViewModelProvider(testeId: testeId));
     return controller.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const LoadingState(),
       error: (error, _) {
         final denied = error is AppException && error.code == 'permission-denied';
-        return _InfoMessage(
-          icon: denied ? Icons.lock_clock : Icons.error_outline,
-          text: denied ? tr('testeDetails.correctionLater') : errorMessage(error),
+        return AppCard(
+          child: EmptyState(
+            icon: denied ? Icons.lock_clock_rounded : Icons.error_outline_rounded,
+            tone: denied ? AppTone.blue : AppTone.red,
+            message: denied ? tr('testeDetails.correctionLater') : errorMessage(error),
+          ),
         );
       },
       data: (answers) {
         if (answers.isEmpty) {
-          return _InfoMessage(icon: Icons.inbox, text: tr('testeDetails.noAnswers'));
+          return AppCard(child: EmptyState(icon: Icons.inbox_rounded, message: tr('testeDetails.noAnswers')));
         }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        return CardColumn(
           children: [
-            for (final (index, answer) in answers.indexed)
-              _AnswerTile(number: index + 1, answer: answer),
+            for (final (index, answer) in answers.indexed) AnswerReviewCard(number: index + 1, answer: answer),
           ],
         );
       },
@@ -43,46 +45,69 @@ class StudentAnswersReviewWidget extends ConsumerWidget {
   }
 }
 
-class _InfoMessage extends StatelessWidget {
-  const _InfoMessage({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(leading: Icon(icon), title: Text(text));
-  }
-}
-
-class _AnswerTile extends StatelessWidget {
-  const _AnswerTile({required this.number, required this.answer});
+/// One corrected question: the student's answer and, when wrong, the right one.
+class AnswerReviewCard extends StatelessWidget {
+  const AnswerReviewCard({super.key, required this.number, required this.answer});
 
   final int number;
   final StudentAnswerModel answer;
 
-  static String _label(AnswerModel? a) =>
-      a == null ? tr('testeDetails.noAnswer') : '${a.line} ) ${a.answer}';
+  static String _label(AnswerModel? a) => a == null ? tr('testeDetails.noAnswer') : '${a.line}) ${a.answer}';
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final correct = answer.correctAnswer;
-    return Card(
-      child: ListTile(
-        leading: Icon(
-          answer.correct ? Icons.check_circle : Icons.cancel,
-          color: answer.correct ? Colors.green : Colors.red,
-        ),
-        title: Text('$number. ${answer.question.question}'),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${tr('testeDetails.yourAnswer')}: ${_label(answer.answer)}'),
-            if (!answer.correct && correct != null)
-              Text(
-                '${tr('testeDetails.correctAnswer')}: ${_label(correct)}',
-                style: const TextStyle(color: Colors.green),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ToneIcon(
+                icon: answer.correct ? Icons.check_rounded : Icons.close_rounded,
+                tone: answer.correct ? AppTone.green : AppTone.red,
+                size: 34,
               ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(child: Text('$number. ${answer.question.question}', style: context.text.titleSmall)),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _AnswerLine(
+            label: tr('testeDetails.yourAnswer'),
+            text: _label(answer.answer),
+            color: answer.correct ? p.success : p.danger,
+          ),
+          if (!answer.correct && correct != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _AnswerLine(label: tr('testeDetails.correctAnswer'), text: _label(correct), color: p.success),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _AnswerLine extends StatelessWidget {
+  const _AnswerLine({required this.label, required this.text, required this.color});
+
+  final String label;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: AppRadius.smAll),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: '$label: ', style: context.text.labelMedium!.copyWith(color: color)),
+            TextSpan(text: text, style: context.text.bodyMedium),
           ],
         ),
       ),

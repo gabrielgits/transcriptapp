@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:transcriptapp/src/features/auth/domain/models/course_model.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
 
 import '../../domain/models/lesson_model.dart';
 import '../view_models/admin_lessons_view_model.dart';
@@ -54,11 +55,10 @@ class _LessonsListState extends ConsumerState<_LessonsList> {
       toolbar: [
         const CourseSelector(),
         AdminSearchField(onChanged: (q) => setState(() => _query = q)),
-        FilledButton.icon(
+        AdminAddButton(
           key: const ValueKey('lesson-add'),
           onPressed: () => showLessonFormDialog(context, courseId: courseId),
-          icon: const Icon(Icons.add),
-          label: Text(tr('admin.lessons.create')),
+          label: tr('admin.lessons.create'),
         ),
       ],
       body: AdminAsyncView<List<LessonModel>>(
@@ -75,35 +75,61 @@ class _LessonsListState extends ConsumerState<_LessonsList> {
               icon: Icons.event_note_outlined,
             );
           }
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          return AdminCardList(
             itemCount: visible.length,
             itemBuilder: (context, i) {
               final lesson = visible[i];
-              return Card(
-                child: ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.event_note_outlined)),
-                  title: Text(lesson.summary),
-                  subtitle: Text(formatAdminDate(context, lesson.date)),
-                  onTap: () => context.go('/admin/lessons/${lesson.id}'),
-                  trailing: PopupMenuButton<String>(
-                    tooltip: tr('admin.common.actions'),
-                    onSelected: (action) => switch (action) {
-                      'edit' => showLessonFormDialog(context, courseId: courseId, lesson: lesson),
-                      'delete' => _delete(lesson),
-                      _ => null,
-                    },
-                    itemBuilder: (_) => [
-                      PopupMenuItem(value: 'edit', child: Text(tr('admin.common.edit'))),
-                      PopupMenuItem(value: 'delete', child: Text(tr('admin.common.delete'))),
-                    ],
-                  ),
+              return ListRowCard(
+                leading: _DateBadge(date: lesson.date),
+                title: lesson.summary,
+                subtitle: formatAdminDate(context, lesson.date),
+                onTap: () => context.go('/admin/lessons/${lesson.id}'),
+                trailing: AdminActionsMenu(
+                  onSelected: (action) => switch (action) {
+                    'edit' => showLessonFormDialog(context, courseId: courseId, lesson: lesson),
+                    'delete' => _delete(lesson),
+                    _ => null,
+                  },
+                  items: [
+                    ('edit', Icons.edit_outlined, tr('admin.common.edit'), false),
+                    ('delete', Icons.delete_outline_rounded, tr('admin.common.delete'), true),
+                  ],
                 ),
               );
             },
           );
         },
       ),
+    );
+  }
+}
+
+/// Day and month in a pastel square.
+class _DateBadge extends StatelessWidget {
+  const _DateBadge({required this.date});
+
+  final DateTime? date;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = date?.toLocal();
+    final locale = context.locale.toString();
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(color: AppTone.blue.background(context.brightness), borderRadius: AppRadius.smAll),
+      child: d == null
+          ? const Icon(Icons.event_note_rounded, color: AppColors.primary)
+          : Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text('${d.day}', style: context.text.titleMedium!.copyWith(color: AppColors.primaryDark, height: 1)),
+                Text(
+                  DateFormat.MMM(locale).format(d).toUpperCase(),
+                  style: context.text.labelSmall!.copyWith(color: AppColors.primaryDark, fontSize: 10),
+                ),
+              ],
+            ),
     );
   }
 }
