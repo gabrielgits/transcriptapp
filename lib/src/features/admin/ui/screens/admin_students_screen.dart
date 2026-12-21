@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:transcriptapp/src/features/auth/domain/models/course_model.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
+import 'package:transcriptapp/src/utils/score.dart';
+import 'package:transcriptapp/src/utils/settle.dart';
 
 import '../../domain/models/user_account_model.dart';
 import '../view_models/admin_accounts_view_model.dart';
@@ -45,11 +48,11 @@ class _StudentsListState extends ConsumerState<_StudentsList> {
       toolbar: [
         const CourseSelector(),
         AdminSearchField(onChanged: (q) => setState(() => _query = q)),
-        FilledButton.icon(
+        AdminAddButton(
           key: const ValueKey('student-add'),
           onPressed: () => showAccountFormDialog(context, courseId: courseId),
-          icon: const Icon(Icons.person_add_alt),
-          label: Text(tr('admin.students.create')),
+          icon: Icons.person_add_alt_1_rounded,
+          label: tr('admin.students.create'),
         ),
       ],
       body: AdminAsyncView<List<UserAccountModel>>(
@@ -66,39 +69,32 @@ class _StudentsListState extends ConsumerState<_StudentsList> {
               icon: Icons.people_outline,
             );
           }
-          return RefreshIndicator(
+          return AdminCardList(
             onRefresh: () async {
               ref.invalidate(courseStatsProvider(courseId));
-              return ref.refresh(courseStudentsProvider(courseId).future);
+              await settle(ref.refresh(courseStudentsProvider(courseId).future));
             },
-            child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              itemCount: visible.length,
-              itemBuilder: (context, i) {
-                final s = visible[i];
-                final average = stats[s.id]?.finalAverage;
-                return Card(
-                  child: ListTile(
-                    leading: CircleAvatar(child: Text(s.name.isEmpty ? '?' : s.name[0].toUpperCase())),
-                    title: Text(s.name),
-                    subtitle: Text(s.phone),
-                    onTap: () => context.go('/admin/students/${s.id}'),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Tooltip(
-                          message: tr('admin.stats.finalAverage'),
-                          child: Text(formatScore(average), style: Theme.of(context).textTheme.titleMedium),
-                        ),
-                        const SizedBox(width: 8),
-                        if (!s.isActive) const AccountStatusTag(active: false),
-                        AccountActionsMenu(user: s, isAdmin: isAdmin),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
+            itemCount: visible.length,
+            itemBuilder: (context, i) {
+              final s = visible[i];
+              final average = stats[s.id]?.finalAverage;
+              return ListRowCard(
+                leading: AppAvatar(name: s.name, photo: s.photo, radius: 23),
+                title: s.name,
+                subtitle: s.phone,
+                onTap: () => context.go('/admin/students/${s.id}'),
+                value: formatScore(average),
+                valueColor: average == null ? null : scoreColor(context, average),
+                caption: s.isActive ? tr('admin.stats.finalAverageShort') : null,
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!s.isActive) const AccountStatusTag(active: false),
+                    AccountActionsMenu(user: s, isAdmin: isAdmin),
+                  ],
+                ),
+              );
+            },
           );
         },
       ),

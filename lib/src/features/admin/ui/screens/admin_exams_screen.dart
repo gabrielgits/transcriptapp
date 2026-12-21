@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:transcriptapp/src/features/auth/domain/models/course_model.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
+import 'package:transcriptapp/src/utils/score.dart';
 
 import '../../domain/models/admin_exam_model.dart';
 import '../view_models/admin_exams_view_model.dart';
@@ -47,21 +49,22 @@ class _ExamsListState extends ConsumerState<_ExamsList> {
       toolbar: [
         const CourseSelector(),
         AdminSearchField(onChanged: (q) => setState(() => _query = q)),
-        DropdownButton<String?>(
-          value: _status,
-          hint: Text(tr('admin.exams.allStatuses')),
-          items: [
-            DropdownMenuItem(value: null, child: Text(tr('admin.exams.allStatuses'))),
-            for (final s in const ['pending', 'ongoing', 'finished'])
-              DropdownMenuItem(value: s, child: Text(tr('admin.status.$s'))),
-          ],
-          onChanged: (v) => setState(() => _status = v),
-        ),
-        FilledButton.icon(
-          key: const ValueKey('exam-add'),
-          onPressed: _create,
-          icon: const Icon(Icons.add),
-          label: Text(tr('admin.exams.create')),
+        AdminAddButton(key: const ValueKey('exam-add'), onPressed: _create, label: tr('admin.exams.create')),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final s in const [null, 'pending', 'ongoing', 'finished']) ...[
+                ChoiceChip(
+                  label: Text(s == null ? tr('admin.exams.allStatuses') : tr('admin.status.$s')),
+                  selected: _status == s,
+                  showCheckmark: false,
+                  onSelected: (_) => setState(() => _status = s),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+            ],
+          ),
         ),
       ],
       body: AdminAsyncView<List<AdminExamModel>>(
@@ -78,24 +81,22 @@ class _ExamsListState extends ConsumerState<_ExamsList> {
               icon: Icons.quiz_outlined,
             );
           }
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          return AdminCardList(
             itemCount: visible.length,
             itemBuilder: (context, i) {
               final e = visible[i];
-              return Card(
-                child: ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.quiz_outlined)),
-                  title: Text(e.name),
-                  subtitle: Text([
-                    e.classe.summary,
-                    tr('admin.exams.minutes', namedArgs: {'n': '${e.time}'}),
-                    formatAdminDate(context, e.createdAt),
-                    if (e.excludeFromAverage) tr('admin.exams.excluded'),
-                  ].where((s) => s.isNotEmpty).join(' · ')),
-                  trailing: StatusTag(status: e.status),
-                  onTap: () => context.go('/admin/exams/${e.id}'),
-                ),
+              final (tone, icon) = statusStyle(e.status);
+              return ListRowCard(
+                leading: ToneIcon(icon: icon, tone: tone, size: 46),
+                title: e.name,
+                subtitle: [
+                  e.classe.summary,
+                  tr('admin.exams.minutes', namedArgs: {'n': '${e.time}'}),
+                  formatAdminDate(context, e.createdAt),
+                  if (e.excludeFromAverage) tr('admin.exams.excluded'),
+                ].where((s) => s.isNotEmpty).join(' • '),
+                trailing: StatusTag(status: e.status),
+                onTap: () => context.go('/admin/exams/${e.id}'),
               );
             },
           );

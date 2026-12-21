@@ -90,6 +90,7 @@ class _ExamFormDialogState extends ConsumerState<_ExamFormDialog> {
         child: Form(
           key: _formKey,
           child: Column(
+            spacing: 12,
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

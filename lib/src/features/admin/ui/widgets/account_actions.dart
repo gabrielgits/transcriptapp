@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/user_account_model.dart';
 import '../view_models/admin_accounts_view_model.dart';
 import 'admin_feedback.dart';
+import 'admin_page.dart';
 import 'password_dialog.dart';
 
 /// Popup with reset password, (de)activate and delete for an account.
@@ -56,22 +57,23 @@ class AccountActionsMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isSelf = user.id == selfUid;
-    return PopupMenuButton<String>(
-      tooltip: tr('admin.common.actions'),
+    return AdminActionsMenu(
       onSelected: (action) => switch (action) {
         'password' => _resetPassword(context, ref),
         'active' => _toggleActive(context, ref),
         'delete' => _delete(context, ref),
         _ => null,
       },
-      itemBuilder: (_) => [
-        PopupMenuItem(value: 'password', child: Text(tr('admin.accounts.resetPassword'))),
+      items: [
+        ('password', Icons.key_rounded, tr('admin.accounts.resetPassword'), false),
         if (isAdmin && !isSelf)
-          PopupMenuItem(
-            value: 'active',
-            child: Text(tr(user.isActive ? 'admin.accounts.deactivate' : 'admin.accounts.activate')),
+          (
+            'active',
+            user.isActive ? Icons.block_rounded : Icons.check_circle_outline_rounded,
+            tr(user.isActive ? 'admin.accounts.deactivate' : 'admin.accounts.activate'),
+            false,
           ),
-        if (isAdmin && !isSelf) PopupMenuItem(value: 'delete', child: Text(tr('admin.common.delete'))),
+        if (isAdmin && !isSelf) ('delete', Icons.delete_outline_rounded, tr('admin.common.delete'), true),
       ],
     );
   }

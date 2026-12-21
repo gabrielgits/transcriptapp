@@ -72,6 +72,7 @@ class _NotificationFormDialogState extends ConsumerState<_NotificationFormDialog
         child: Form(
           key: _formKey,
           child: Column(
+            spacing: 12,
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

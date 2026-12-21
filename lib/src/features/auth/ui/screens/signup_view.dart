@@ -1,14 +1,15 @@
-import 'package:alertshow/alertshow.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:transcriptapp/src/shared/widgets/error_message.dart';
+import 'package:transcriptapp/src/shared/widgets/feedback.dart';
 import 'package:transcriptapp/src/utils/phone_email.dart';
 import 'package:transcriptapp/src/utils/result.dart';
 
 import '../../domain/models/student_model.dart';
 import '../view_models/auth_view_model.dart';
+import '../widgets/auth_layout.dart';
 import '../widgets/signup_form_widget.dart';
 
 /// Student self sign-up (phone + password + course).
@@ -36,9 +37,9 @@ class _SignupViewState extends ConsumerState<SignupView> {
     super.dispose();
   }
 
-  void _warn(String message) => alertshowSnackbar(
+  void _warn(String message) => showAppSnackbar(
         context: context,
-        type: AlertshowType.warning,
+        type: FeedbackType.warning,
         message: message,
       );
 
@@ -65,7 +66,7 @@ class _SignupViewState extends ConsumerState<SignupView> {
     if (!mounted) return;
     switch (result) {
       case Ok<StudentModel>():
-        alertshowSnackbar(context: context, message: tr('signup.success'));
+        showAppSnackbar(context: context, message: tr('signup.success'));
       case Error<StudentModel>(:final error):
         _warn(errorMessage(error));
     }
@@ -73,37 +74,22 @@ class _SignupViewState extends ConsumerState<SignupView> {
 
   @override
   Widget build(BuildContext context) {
-    const space = 20.0;
     final isLoading = ref.watch(authViewModelProvider).isLoading;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(tr('signup.title'))),
-      body: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              child: Column(
-                children: [
-                  const SizedBox(height: space),
-                  Text(
-                    tr('signup.subtitle'),
-                    style: TextStyle(color: Theme.of(context).colorScheme.secondary),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(space),
-                    child: SignupFormWidget(
-                      tecName: _tecName,
-                      tecPhone: _tecPhone,
-                      tecPassword: _tecPassword,
-                      tecConfirmPassword: _tecConfirmPassword,
-                      courseId: _courseId,
-                      onCourseChanged: (value) => setState(() => _courseId = value),
-                      onSubmit: _submit,
-                      goToLogin: () => context.canPop() ? context.pop() : context.goNamed('login'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+    return AuthLayout(
+      title: tr('signup.title'),
+      subtitle: tr('signup.subtitle'),
+      child: SignupFormWidget(
+        tecName: _tecName,
+        tecPhone: _tecPhone,
+        tecPassword: _tecPassword,
+        tecConfirmPassword: _tecConfirmPassword,
+        courseId: _courseId,
+        loading: isLoading,
+        onCourseChanged: (value) => setState(() => _courseId = value),
+        onSubmit: _submit,
+        goToLogin: () => context.canPop() ? context.pop() : context.goNamed('login'),
+      ),
     );
   }
 }

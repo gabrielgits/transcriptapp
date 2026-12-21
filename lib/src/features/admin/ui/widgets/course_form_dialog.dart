@@ -75,6 +75,7 @@ class _CourseFormDialogState extends ConsumerState<_CourseFormDialog> {
         child: Form(
           key: _formKey,
           child: Column(
+            spacing: 12,
             mainAxisSize: MainAxisSize.min,
             children: [
               TextFormField(

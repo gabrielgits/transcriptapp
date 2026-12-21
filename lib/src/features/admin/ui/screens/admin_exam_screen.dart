@@ -2,6 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:transcriptapp/src/shared/widgets/feedback.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
+import 'package:transcriptapp/src/utils/score.dart';
+import 'package:transcriptapp/src/utils/settle.dart';
 
 import '../../domain/logic/exam_status.dart';
 import '../../domain/models/admin_exam_model.dart';
@@ -17,56 +21,76 @@ import '../widgets/question_form_dialog.dart';
 import '../widgets/status_chips.dart';
 
 /// Exam detail: lifecycle actions, question editor and results.
-class AdminExamScreen extends ConsumerWidget {
+class AdminExamScreen extends ConsumerStatefulWidget {
   const AdminExamScreen({super.key, required this.examId});
 
   final String examId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AdminExamScreen> createState() => _AdminExamScreenState();
+}
+
+class _AdminExamScreenState extends ConsumerState<AdminExamScreen> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
     return AdminAsyncView<AdminExamModel>(
-      value: ref.watch(adminExamProvider(examId)),
-      onRetry: () => ref.invalidate(adminExamProvider(examId)),
-      data: (exam) => DefaultTabController(
-        length: 2,
-        child: AdminPage(
-          header: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _ExamHeader(exam: exam),
-              const SizedBox(height: 8),
-              TabBar(
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                tabs: [
-                  Tab(key: const ValueKey('tab-questions'), text: tr('admin.questions.title')),
-                  Tab(key: const ValueKey('tab-results'), text: tr('admin.results.title')),
+      value: ref.watch(adminExamProvider(widget.examId)),
+      onRetry: () => ref.invalidate(adminExamProvider(widget.examId)),
+      data: (exam) {
+        final questions = ref.watch(examQuestionsProvider(exam.id)).valueOrNull?.length;
+        final results = ref.watch(examResultsProvider(exam.id)).valueOrNull?.length;
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: 960 + adminGutter(context) * 2),
+            child: RefreshIndicator(
+              onRefresh: () async {
+                ref.invalidate(examQuestionsProvider(exam.id));
+                await settle(ref.refresh(examResultsProvider(exam.id).future));
+              },
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: adminListPadding(context, top: AppSpacing.lg),
+                children: [
+                  _ExamHero(exam: exam),
+                  const SizedBox(height: AppSpacing.xl),
+                  SegmentedTabs(
+                    labels: [
+                      '${tr('admin.questions.title')}${questions == null ? '' : ' ($questions)'}',
+                      '${tr('admin.results.title')}${results == null ? '' : ' ($results)'}',
+                    ],
+                    selected: _tab,
+                    onChanged: (i) => setState(() => _tab = i),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  if (_tab == 0) _QuestionsTab(exam: exam) else _ResultsTab(exam: exam),
                 ],
               ),
-            ],
+            ),
           ),
-          body: TabBarView(
-            children: [
-              _QuestionsTab(exam: exam),
-              _ResultsTab(exam: exam),
-            ],
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
-class _ExamHeader extends ConsumerWidget {
-  const _ExamHeader({required this.exam});
+class _ExamHero extends ConsumerStatefulWidget {
+  const _ExamHero({required this.exam});
 
   final AdminExamModel exam;
 
-  Future<void> _advance(BuildContext context, WidgetRef ref) async {
-    final next = ExamStatus.next(exam.status);
+  @override
+  ConsumerState<_ExamHero> createState() => _ExamHeroState();
+}
+
+class _ExamHeroState extends ConsumerState<_ExamHero> {
+  Future<void> _advance() async {
+    final next = ExamStatus.next(widget.exam.status);
     if (next == null) return;
     if (next == ExamStatus.ongoing) {
-      final count = ref.read(examQuestionsProvider(exam.id)).valueOrNull?.length ?? 0;
+      final count = ref.read(examQuestionsProvider(widget.exam.id)).valueOrNull?.length ?? 0;
       final ok = await confirmAction(
         context,
         title: tr('admin.exams.open'),
@@ -85,80 +109,68 @@ class _ExamHeader extends ConsumerWidget {
       );
       if (!ok) return;
     }
-    if (!context.mounted) return;
-    final result = await ref.read(examsControllerProvider.notifier).changeStatus(exam, next);
-    if (context.mounted) showResult(context, result, successKey: 'admin.exams.statusChanged');
+    if (!mounted) return;
+    final result = await ref.read(examsControllerProvider.notifier).changeStatus(widget.exam, next);
+    if (mounted) showResult(context, result, successKey: 'admin.exams.statusChanged');
   }
 
-  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+  Future<void> _delete() async {
     final ok = await confirmAction(
       context,
       title: tr('admin.exams.delete'),
-      message: tr('admin.exams.deleteConfirm', namedArgs: {'name': exam.name}),
+      message: tr('admin.exams.deleteConfirm', namedArgs: {'name': widget.exam.name}),
       confirmLabel: tr('admin.common.delete'),
       destructive: true,
     );
-    if (!ok || !context.mounted) return;
-    final result = await ref.read(examsControllerProvider.notifier).delete(exam);
-    if (context.mounted && showResult(context, result, successKey: 'admin.common.deleted')) {
+    if (!ok || !mounted) return;
+    final result = await ref.read(examsControllerProvider.notifier).delete(widget.exam);
+    if (mounted && showResult(context, result, successKey: 'admin.common.deleted')) {
       context.go('/admin/exams');
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
+  Widget build(BuildContext context) {
+    final exam = widget.exam;
     final next = ExamStatus.next(exam.status);
-    return Wrap(
-      spacing: 16,
-      runSpacing: 12,
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(child: Text(exam.name, style: text.titleLarge)),
-                  const SizedBox(width: 12),
-                  StatusTag(status: exam.status),
-                ],
-              ),
-              Text([
-                exam.classe.summary,
-                tr('admin.exams.minutes', namedArgs: {'n': '${exam.time}'}),
-                if (exam.excludeFromAverage) tr('admin.exams.excluded'),
-              ].where((s) => s.isNotEmpty).join(' · ')),
-              Text(tr('admin.exams.statusHint.${exam.status}'), style: text.bodySmall),
-            ],
+    final (tone, icon) = statusStyle(exam.status);
+    return HeroCard(
+      style: exam.status == 'ongoing' ? HeroStyle.brand : HeroStyle.dark,
+      label: exam.classe.summary.isEmpty ? tr('admin.exams.exam') : exam.classe.summary,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StatusPill(label: tr('admin.status.${exam.status}'), tone: tone, icon: icon, solid: true),
+          const SizedBox(width: AppSpacing.sm),
+          CircleIconButton(
+            icon: Icons.delete_outline_rounded,
+            size: 36,
+            tooltip: tr('admin.exams.delete'),
+            background: Colors.white.withValues(alpha: 0.15),
+            foreground: Colors.white,
+            onPressed: _delete,
           ),
-        ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (next != null)
-              FilledButton.icon(
-                key: const ValueKey('exam-advance'),
-                onPressed: () => _advance(context, ref),
-                icon: Icon(next == ExamStatus.ongoing ? Icons.play_arrow : Icons.stop),
-                label: Text(tr(next == ExamStatus.ongoing ? 'admin.exams.open' : 'admin.exams.close')),
-              ),
-            OutlinedButton.icon(
-              onPressed: () => showExamFormDialog(context, courseId: exam.courseId, exam: exam),
-              icon: const Icon(Icons.edit_outlined),
-              label: Text(tr('admin.common.edit')),
-            ),
-            IconButton(
-              tooltip: tr('admin.exams.delete'),
-              onPressed: () => _delete(context, ref),
-              icon: const Icon(Icons.delete_outline),
-            ),
-          ],
+        ],
+      ),
+      value: Text(exam.name, style: context.text.headlineMedium!.copyWith(color: Colors.white)),
+      caption: Text([
+        tr('admin.exams.minutes', namedArgs: {'n': '${exam.time}'}),
+        if (exam.excludeFromAverage) tr('admin.exams.excluded'),
+        tr('admin.exams.statusHint.${exam.status}'),
+      ].join(' • ')),
+      actions: [
+        if (next != null)
+          HeroButton(
+            key: const ValueKey('exam-advance'),
+            label: tr(next == ExamStatus.ongoing ? 'admin.exams.open' : 'admin.exams.close'),
+            icon: next == ExamStatus.ongoing ? Icons.play_arrow_rounded : Icons.stop_rounded,
+            onPressed: _advance,
+          ),
+        HeroButton(
+          label: tr('admin.common.edit'),
+          icon: Icons.edit_outlined,
+          primary: next == null,
+          onPressed: () => showExamFormDialog(context, courseId: exam.courseId, exam: exam),
         ),
       ],
     );
@@ -192,57 +204,53 @@ class _QuestionsTab extends ConsumerWidget {
       data: (questions) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: locked
-                ? Row(
-                    children: [
-                      const Icon(Icons.lock_outline, size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(tr('admin.questions.locked'))),
-                    ],
-                  )
-                : Wrap(
-                    spacing: 12,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      FilledButton.icon(
-                        key: const ValueKey('question-add'),
-                        onPressed: () => showQuestionFormDialog(context, examId: exam.id),
-                        icon: const Icon(Icons.add),
-                        label: Text(tr('admin.questions.create')),
-                      ),
-                      if (questions.length > 1)
-                        Text(tr('admin.questions.reorderHint'), style: Theme.of(context).textTheme.bodySmall),
-                    ],
+          if (locked)
+            WarningNotice(text: tr('admin.questions.locked'), type: FeedbackType.info)
+          else
+            Wrap(
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                AdminAddButton(
+                  key: const ValueKey('question-add'),
+                  onPressed: () => showQuestionFormDialog(context, examId: exam.id),
+                  label: tr('admin.questions.create'),
+                ),
+                if (questions.length > 1) Text(tr('admin.questions.reorderHint'), style: context.text.bodySmall),
+              ],
+            ),
+          const SizedBox(height: AppSpacing.lg),
+          if (questions.isEmpty)
+            AdminEmptyState(message: tr('admin.questions.empty'), icon: Icons.help_outline_rounded)
+          else
+            ReorderableListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              itemCount: questions.length,
+              proxyDecorator: (child, _, __) => Material(type: MaterialType.transparency, child: child),
+              onReorder: (oldIndex, newIndex) async {
+                // ReorderableListView reports the index before removal.
+                final target = newIndex > oldIndex ? newIndex - 1 : newIndex;
+                final result = await ref.read(examQuestionsProvider(exam.id).notifier).reorder(oldIndex, target);
+                if (context.mounted) showResult(context, result);
+              },
+              itemBuilder: (context, i) {
+                final q = questions[i];
+                return Padding(
+                  key: ValueKey(q.id),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: _QuestionCard(
+                    index: i,
+                    question: q,
+                    locked: locked,
+                    onEdit: () => showQuestionFormDialog(context, examId: exam.id, question: q),
+                    onDelete: () => _delete(context, ref, q),
                   ),
-          ),
-          Expanded(
-            child: questions.isEmpty
-                ? AdminEmptyState(message: tr('admin.questions.empty'), icon: Icons.help_outline)
-                : ReorderableListView.builder(
-                    buildDefaultDragHandles: false,
-                    padding: const EdgeInsets.all(16),
-                    itemCount: questions.length,
-                    onReorder: (oldIndex, newIndex) async {
-                      // ReorderableListView reports the index before removal.
-                      final target = newIndex > oldIndex ? newIndex - 1 : newIndex;
-                      final result = await ref.read(examQuestionsProvider(exam.id).notifier).reorder(oldIndex, target);
-                      if (context.mounted) showResult(context, result);
-                    },
-                    itemBuilder: (context, i) {
-                      final q = questions[i];
-                      return _QuestionCard(
-                        key: ValueKey(q.id),
-                        index: i,
-                        question: q,
-                        locked: locked,
-                        onEdit: () => showQuestionFormDialog(context, examId: exam.id, question: q),
-                        onDelete: () => _delete(context, ref, q),
-                      );
-                    },
-                  ),
-          ),
+                );
+              },
+            ),
         ],
       ),
     );
@@ -251,7 +259,6 @@ class _QuestionsTab extends ConsumerWidget {
 
 class _QuestionCard extends StatelessWidget {
   const _QuestionCard({
-    super.key,
     required this.index,
     required this.question,
     required this.locked,
@@ -267,63 +274,71 @@ class _QuestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!locked)
-              ReorderableDragStartListener(
-                index: index,
-                child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.drag_indicator)),
-              )
-            else
-              const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text('${question.order}. ${question.question}', style: text.titleMedium),
+    final p = context.palette;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!locked)
+                ReorderableDragStartListener(
+                  index: index,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm, top: 6),
+                    child: Icon(Icons.drag_indicator_rounded, color: p.muted),
                   ),
-                  const SizedBox(height: 8),
-                  for (final a in question.answers)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 12,
-                            backgroundColor:
-                                a.id == question.correctAnswerId ? colors.primary : colors.surfaceContainerHighest,
-                            foregroundColor:
-                                a.id == question.correctAnswerId ? colors.onPrimary : colors.onSurfaceVariant,
-                            child: Text(a.line, style: const TextStyle(fontSize: 11)),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(child: Text(a.answer)),
-                          if (a.id == question.correctAnswerId)
-                            Icon(Icons.check_circle, size: 18, color: colors.primary),
-                        ],
-                      ),
-                    ),
-                ],
+                ),
+              Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: p.ink, shape: BoxShape.circle),
+                child: Text('${question.order}', style: context.text.labelMedium!.copyWith(color: Colors.white)),
               ),
-            ),
-            if (!locked) ...[
-              IconButton(tooltip: tr('admin.common.edit'), onPressed: onEdit, icon: const Icon(Icons.edit_outlined)),
-              IconButton(
-                tooltip: tr('admin.common.delete'),
-                onPressed: onDelete,
-                icon: const Icon(Icons.delete_outline),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: Text(question.question, style: context.text.titleSmall),
+                ),
               ),
+              if (!locked)
+                AdminActionsMenu(
+                  onSelected: (a) => a == 'edit' ? onEdit() : onDelete(),
+                  items: [
+                    ('edit', Icons.edit_outlined, tr('admin.common.edit'), false),
+                    ('delete', Icons.delete_outline_rounded, tr('admin.common.delete'), true),
+                  ],
+                ),
             ],
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          for (final a in question.answers)
+            Builder(builder: (context) {
+              final correct = a.id == question.correctAnswerId;
+              return Container(
+                margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: correct ? p.success.withValues(alpha: 0.1) : p.cardMuted,
+                  borderRadius: AppRadius.smAll,
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      a.line.toUpperCase(),
+                      style: context.text.labelLarge!.copyWith(color: correct ? p.success : p.muted, fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(child: Text(a.answer, style: context.text.bodyMedium)),
+                    if (correct) Icon(Icons.check_circle_rounded, size: 18, color: p.success),
+                  ],
+                ),
+              );
+            }),
+        ],
       ),
     );
   }
@@ -345,56 +360,53 @@ class _ResultsTab extends ConsumerWidget {
         final average =
             closed.isEmpty ? null : closed.map((r) => r.teste.score).reduce((a, b) => a + b) / closed.length;
         final submitted = results.where((r) => r.teste.status == 'finished').length;
-        return RefreshIndicator(
-          onRefresh: () => ref.refresh(examResultsProvider(exam.id).future),
-          child: ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: results.length + 1,
-            separatorBuilder: (_, i) => i == 0 ? const SizedBox(height: 8) : const Divider(height: 1),
-            itemBuilder: (context, i) {
-              if (i == 0) {
-                return Row(
-                  children: [
-                    Expanded(
-                      child: Text(tr('admin.results.summary', namedArgs: {
-                        'submitted': '$submitted',
-                        'total': '${results.length}',
-                        'average': formatScore(average),
-                      })),
-                    ),
-                    IconButton(
-                      tooltip: tr('admin.common.refresh'),
-                      onPressed: () => ref.invalidate(examResultsProvider(exam.id)),
-                      icon: const Icon(Icons.refresh),
-                    ),
-                  ],
-                );
-              }
-              final r = results[i - 1];
-              final t = r.teste;
-              return ListTile(
-                title: Text(r.studentName.isEmpty ? t.studentId : r.studentName),
-                subtitle: Text([
-                  if (t.questionCount > 0)
-                    tr('admin.results.correctOf', namedArgs: {
-                      'correct': '${t.correctCount}',
-                      'total': '${t.questionCount}',
-                    }),
-                  if (t.finishedAt != null) formatAdminDateTime(context, t.finishedAt),
-                ].join(' · ')),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (t.isClosed) Text(formatScore(t.score), style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(width: 8),
-                    StatusTag(status: t.status),
-                    Icon(Icons.chevron_right, color: t.status == 'finished' ? null : Colors.transparent),
-                  ],
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            StatRow(
+              children: [
+                StatTile(
+                  icon: Icons.assignment_turned_in_rounded,
+                  tone: AppTone.green,
+                  label: tr('admin.results.submitted'),
+                  value: '$submitted',
+                  suffix: '/ ${results.length}',
                 ),
-                onTap: t.status == 'finished' ? () => context.go('/admin/exams/${exam.id}/tests/${t.id}') : null,
-              );
-            },
-          ),
+                StatTile(
+                  icon: Icons.insights_rounded,
+                  tone: AppTone.blue,
+                  label: tr('testes.average'),
+                  value: formatScore(average),
+                  suffix: average == null ? null : '/ 20',
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            ResponsiveCardGrid(
+              minItemWidth: 420,
+              children: [
+                for (final r in results)
+                  ListRowCard(
+                    leading: AppAvatar(name: r.studentName, radius: 23),
+                    title: r.studentName.isEmpty ? r.teste.studentId : r.studentName,
+                    subtitle: [
+                      if (r.teste.questionCount > 0)
+                        tr('admin.results.correctOf', namedArgs: {
+                          'correct': '${r.teste.correctCount}',
+                          'total': '${r.teste.questionCount}',
+                        }),
+                      if (r.teste.finishedAt != null) formatAdminDateTime(context, r.teste.finishedAt),
+                    ].join(' • '),
+                    value: r.teste.isClosed ? formatScore(r.teste.score) : null,
+                    valueColor: r.teste.isClosed ? scoreColor(context, r.teste.score) : null,
+                    trailing: r.teste.isClosed && r.teste.status == 'finished' ? null : StatusTag(status: r.teste.status),
+                    onTap: r.teste.status == 'finished'
+                        ? () => context.go('/admin/exams/${exam.id}/tests/${r.teste.id}')
+                        : null,
+                  ),
+              ],
+            ),
+          ],
         );
       },
     );

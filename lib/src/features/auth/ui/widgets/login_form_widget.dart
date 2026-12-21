@@ -1,12 +1,11 @@
-import 'package:alertshow/alertshow.dart';
-import 'package:bform/bform.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:transcriptapp/src/shared/widgets/error_message.dart';
-import 'package:transcriptapp/src/shared/widgets/loading_widget.dart';
-import 'package:transcriptapp/src/utils/responsive_helper.dart';
+import 'package:transcriptapp/src/shared/widgets/feedback.dart';
+import 'package:transcriptapp/src/shared/widgets/form_widgets.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
 import 'package:transcriptapp/src/utils/result.dart';
 
 import '../../domain/models/student_model.dart';
@@ -36,9 +35,9 @@ class _LoginFormWidgetsState extends ConsumerState<LoginFormWidgets> {
     final login = _tecLogin.text.trim();
     final password = _tecPassword.text;
     if (login.isEmpty || password.isEmpty) {
-      alertshowSnackbar(
+      showAppSnackbar(
         context: context,
-        type: AlertshowType.warning,
+        type: FeedbackType.warning,
         message: tr('errors.fillAll'),
       );
       return;
@@ -49,14 +48,14 @@ class _LoginFormWidgetsState extends ConsumerState<LoginFormWidgets> {
     if (!mounted) return;
     switch (result) {
       case Ok<StudentModel>(:final value):
-        alertshowSnackbar(
+        showAppSnackbar(
           context: context,
           message: tr('msn.welcomeBack', namedArgs: {'student': value.name}),
         );
       case Error<StudentModel>(:final error):
-        alertshowSnackbar(
+        showAppSnackbar(
           context: context,
-          type: AlertshowType.warning,
+          type: FeedbackType.warning,
           message: errorMessage(error),
         );
     }
@@ -71,62 +70,56 @@ class _LoginFormWidgetsState extends ConsumerState<LoginFormWidgets> {
       Ok<String>() => tr('login.forgotPasswordInfo'),
       Error<String>(:final error) => errorMessage(error),
     };
-    alertshowSnackbar(context: context, type: AlertshowType.info, message: message);
+    showAppSnackbar(context: context, type: FeedbackType.info, message: message);
   }
 
   @override
   Widget build(BuildContext context) {
-    const space = 10.0;
     final isLoading = ref.watch(authViewModelProvider).isLoading;
 
-    return BformForm(
-      width: ResponsiveHelper.isMobile(context) ? null : 400,
-      border: Border.all(color: Theme.of(context).colorScheme.primary),
-      child: isLoading
-          ? const Center(child: LoadingWidget())
-          : Column(
-              children: [
-                BformTextInput(
-                  label: tr('login.phone'),
-                  textInputType: TextInputType.emailAddress,
-                  icon: const Icon(Icons.phone),
-                  controller: _tecLogin,
-                  hintText: tr('login.phoneHint'),
-                ),
-                const SizedBox(height: space),
-                BformTextInput(
-                  obscureText: true,
-                  label: tr('login.password'),
-                  textInputType: TextInputType.visiblePassword,
-                  icon: const Icon(Icons.password),
-                  controller: _tecPassword,
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: _forgotPassword,
-                    child: Text(tr('login.forgotPassword')),
-                  ),
-                ),
-                BformButton(
-                  label: tr('login.btnLogin'),
-                  colors: [Theme.of(context).colorScheme.primary],
-                  textColor: Theme.of(context).colorScheme.surface,
-                  fontSize: 20,
-                  onPressed: _signIn,
-                ),
-                const SizedBox(height: space),
-                BformDivider(child: Text(tr('login.or'))),
-                const SizedBox(height: space),
-                BformButton(
-                  label: tr('login.btnSignUp'),
-                  colors: [Theme.of(context).colorScheme.secondary],
-                  textColor: Theme.of(context).colorScheme.surface,
-                  fontSize: 18,
-                  onPressed: () => context.pushNamed('signup'),
-                ),
-              ],
-            ),
+    return AutofillGroup(
+      child: FormFields(
+        gap: AppSpacing.md,
+        children: [
+          AppTextInput(
+            label: tr('login.phone'),
+            textInputType: TextInputType.emailAddress,
+            icon: Icons.person_outline_rounded,
+            controller: _tecLogin,
+            hintText: tr('login.phoneHint'),
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.username],
+          ),
+          AppTextInput(
+            obscureText: true,
+            label: tr('login.password'),
+            textInputType: TextInputType.visiblePassword,
+            icon: Icons.lock_outline_rounded,
+            controller: _tecPassword,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.password],
+            onSubmitted: (_) => _signIn(),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(onPressed: isLoading ? null : _forgotPassword, child: Text(tr('login.forgotPassword'))),
+          ),
+          AppButton(
+            label: tr('login.btnLogin'),
+            icon: Icons.login_rounded,
+            expand: true,
+            loading: isLoading,
+            onPressed: _signIn,
+          ),
+          AppDivider(child: Text(tr('login.or'))),
+          AppButton(
+            label: tr('login.btnSignUp'),
+            variant: AppButtonVariant.secondary,
+            expand: true,
+            onPressed: isLoading ? null : () => context.pushNamed('signup'),
+          ),
+        ],
+      ),
     );
   }
 }

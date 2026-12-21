@@ -13,11 +13,6 @@ dependencies:
   flutter:
     sdk: flutter
 
-  #ui:
-  bform: ^0.4.3
-  carousel_slider: ^5.0.0
-  ftcontrol:
-    git: https://github.com/gabrielgits/ftcontrol.git
 
 
   #utils:
@@ -25,8 +20,6 @@ dependencies:
   equatable: ^2.0.5
   easy_localization: ^3.0.7
   url_launcher: ^6.1.14
-  alertshow:
-    git: https://github.com/gabrielgits/alertshow.git
 
 
   #state management and dependency injection:
@@ -66,4 +59,17 @@ flutter:
     - assets/images/flags/
     - assets/images/icons/
     - assets/images/landing/
+
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
+          weight: 800
     

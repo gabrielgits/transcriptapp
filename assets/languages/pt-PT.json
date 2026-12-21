@@ -3,59 +3,73 @@
     "welcome": "Transcript é um sistema de avaliação estudantil tudo-em-um para escolas e universidades.",
     "error": "Houston, temos um problema.",
     "welcomeBack": "Bem-vindo de volta {student}",
-    "logoutMsn": "O App foi atualizado. Por favor, faca login novamente.",
+    "logoutMsn": "A aplicação foi atualizada. Inicie sessão novamente.",
     "logoutBtn": "Terminar Sessão",
     "noData": "Não há dados para mostrar"
   },
   "home": {
     "options": "Opções",
     "signin": "Entrar",
-    "signout": "Sair",
-    "profile": "Meu Perfil",
+    "signout": "Terminar sessão",
+    "profile": "O meu perfil",
     "noAccount": "Ei, você ainda não tem uma conta. Você pode criar uma agora mesmo.",
     "category": "Categoria",
-    "dailyPoint": "Pontos Diário",
-    "examsPoints": "Últimos Exames",
-    "average": "Média Final",
+    "dailyPoint": "Pontos diários",
+    "examsPoints": "Últimos testes",
+    "average": "Média final",
     "attendances": "Presenças",
     "totalPoints": "Total de Pontos",
-    "reviews": "Envie-nos suas opiniões",
-    "touch": "Toque para obter mais informações"
+    "reviews": "Fale connosco",
+    "summary": "Resumo",
+    "summaryInfo": "Taxa de presenças e média dos pontos diários.",
+    "outOf20": "/ 20",
+    "takeTest": "Fazer teste",
+    "myGrades": "Pontos diários",
+    "records": "{count} registos",
+    "noTestes": "Ainda não há testes concluídos.",
+    "about": "Sobre a aplicação"
   },
   "login": {
     "title": "Login",
-    "subtitle": "Faça login na sua conta",
+    "subtitle": "Inicie sessão na sua conta",
     "phone": "Telefone ou e-mail",
-    "password": "Senha",
-    "forgotPassword": "Esqueceu a Senha?",
+    "password": "Palavra-passe",
+    "forgotPassword": "Esqueceu-se da palavra-passe?",
     "btnLogin": "Entrar",
-    "btnSignUp": "Inscrever-se",
+    "btnSignUp": "Criar conta",
     "google": "Entrar com Google",
     "facebbok": "Entrar com Facebook",
-    "or": "não tem uma conta",
+    "or": "ou",
     "failed": "Falha no login. Por favor, tente novamente.",
-    "changePassword": "Alterar Senha",
+    "changePassword": "Alterar palavra-passe",
     "phoneHint": "Ex: 923123456",
-    "forgotPasswordInfo": "Peça ao seu professor para redefinir a sua palavra-passe."
+    "forgotPasswordInfo": "Peça ao seu professor para redefinir a sua palavra-passe.",
+    "welcome": "Bem-vindo de volta"
   },
   "profile": {
-    "title": "Meu Perfil",
+    "title": "Perfil",
     "countPresent": "Presenças",
-    "countAbsent": "Ausencias",
+    "countAbsent": "Faltas",
     "countAll": "Aulas",
     "teacher": "Professor",
-    "changePassword": "Alterar Senha",
-    "edit": "Editar Perfil"
+    "changePassword": "Alterar palavra-passe",
+    "edit": "Editar perfil",
+    "student": "Aluno",
+    "account": "Conta",
+    "more": "Mais",
+    "personalDetails": "Dados pessoais",
+    "about": "Sobre",
+    "signoutConfirm": "Pretende terminar a sessão?"
   },
   "changePwd": {
-    "title": "Alterar Senha",
-    "subtitle": "Por favor, insira sua senha antiga e nova",
-    "oldPassword": "Senha Antiga",
-    "newPassword": "Nova Senha",
-    "confirmPassword": "Confirmar Senha",
-    "btnChange": "Alterar",
-    "notMatch": "A Nova Senha e a Confirmação da Senha não coincidem",
-    "success": "Senha alterada com sucesso"
+    "title": "Alterar palavra-passe",
+    "subtitle": "Introduza a palavra-passe atual e a nova",
+    "oldPassword": "Palavra-passe atual",
+    "newPassword": "Nova palavra-passe",
+    "confirmPassword": "Confirmar palavra-passe",
+    "btnChange": "Alterar palavra-passe",
+    "notMatch": "A nova palavra-passe e a confirmação não coincidem",
+    "success": "Palavra-passe alterada com sucesso"
   },
   "settings": {
     "title": "Configurações",
@@ -64,66 +78,84 @@
   },
   "landing": {
     "title1": "Simplifique o acompanhamento do desempenho escolar.",
-    "title2": "Informações acadêmicas acessíveis a qualquer momento.",
+    "title2": "Informação académica acessível a qualquer momento.",
     "title3": "Gestão educativa eficiente e transparente.",
     "btnStart": "Começar"
   },
   "attendances": {
     "title": "Presenças",
     "loading": "Carregando Presenças",
-    "classeNumber": "Número da Aula",
+    "classeNumber": "Aula",
     "date": "Data",
-    "countPresent": "Número de Presenças",
-    "countAbsent": "Número de Ausencias",
-    "countAll": "Aulas"
+    "countPresent": "Presenças",
+    "countAbsent": "Faltas",
+    "countAll": "Aulas",
+    "rate": "Taxa de presenças",
+    "rateInfo": "Percentagem de aulas a que assistiu.",
+    "summary": "{present} presenças • {absent} faltas • {all} aulas",
+    "log": "Registo de aulas",
+    "logInfo": "As aulas mais recentes aparecem primeiro.",
+    "empty": "Ainda não há registos de presença."
   },
   "dailypoints": {
     "title": "Pontos Diários",
-    "classeNumber": "Número da Aula",
+    "classeNumber": "Aula",
     "date": "Data",
-    "veryBad": "Muito Ruim",
-    "bad": "Ruim",
-    "normal": "Normal",
+    "veryBad": "Muito fraco",
+    "bad": "Fraco",
+    "normal": "Suficiente",
     "good": "Bom",
-    "veryGood": "Muito Bom"
+    "veryGood": "Muito bom",
+    "average": "Média dos pontos diários",
+    "history": "Histórico",
+    "info": "Pontos atribuídos pelo professor em cada aula (0 a 20).",
+    "empty": "Ainda não há pontos diários."
   },
   "testes": {
-    "title": "Exames",
+    "title": "Testes",
     "classeNumber": "Número da Aula",
     "score": "Pontos",
     "date": "Data",
-    "average": "Média"
+    "average": "Média dos testes",
+    "open": "Por fazer",
+    "closed": "Concluídos",
+    "averageCaption": "Média de {count} testes que contam para a nota final",
+    "openTitle": "Testes por fazer",
+    "closedTitle": "Resultados",
+    "openInfo": "Pode iniciar um teste quando o professor abrir o exame.",
+    "noOpen": "Não tem testes por fazer.",
+    "noClosed": "Ainda não há resultados."
   },
   "status": {
     "pending": "Pendente",
-    "ongoing": "Em andamento",
+    "ongoing": "Em curso",
     "submitted": "Enviado",
     "done": "Concluído",
     "finished": "Finalizado",
     "missed": "Perdido",
     "active": "Ativo",
     "inactive": "Inativo",
-    "absent": "Ausencia",
-    "present": "Presença",
+    "absent": "Falta",
+    "present": "Presente",
     "missing": "Em falta",
     "new": "Nova",
     "read": "Lida"
   },
   "student": {
-    "testesAverage": "Média de Exames",
+    "testesAverage": "Testes",
     "attendancesPercent": "Percentual de Presenças",
-    "dailypointsAverageFinal": "Pontos diários adicionais",
+    "dailypointsAverageFinal": "Bónus",
     "finalAverage": "Média Final"
   },
   "testeDetails": {
     "title": "Detalhes do Teste",
     "subject": "Sumário",
-    "status": "Status",
+    "status": "Estado",
     "score": "Pontuação",
     "examDate": "Data do Exame",
     "createDate": "Data de Criação",
     "start": "Iniciar Teste",
-    "startExam": "Você quer começar agora?",
+    "startExam": "Quer começar agora?",
     "yes": "Sim",
     "no": "Não",
     "warning": "Depois de começar, terá {minutes} minutos e não poderá voltar atrás.",
@@ -135,23 +167,28 @@
     "noAnswers": "Não foram submetidas respostas.",
     "noAnswer": "Sem resposta",
     "yourAnswer": "A sua resposta",
-    "correctAnswer": "Resposta correta"
+    "correctAnswer": "Resposta correta",
+    "correctCount": "{correct} de {total} respostas certas",
+    "finishedAt": "Submetido"
   },
   "testePlay": {
-    "title": "Jogar Teste",
+    "title": "Teste",
     "back": "Voltar",
     "next": "Próximo",
-    "finish": "Finalizar",
-    "send": "Enviar Respostas",
+    "finish": "Terminar",
+    "send": "Enviar respostas",
     "yes": "Sim",
     "no": "Não",
-    "warning": "Você quer terminar o teste e enviar as respostas?",
+    "warning": "Quer terminar o teste e enviar as respostas?",
     "success": "Respostas enviadas com sucesso. Nota: {score}",
     "notAvailable": "Este teste não está disponível. O exame pode ainda não ter começado ou já ter terminado.",
     "timeOver": "O tempo para este teste terminou.",
     "expired": "O tempo terminou: o teste foi fechado como em falta.",
     "noQuestions": "Este teste não tem perguntas.",
-    "timeLeft": "Tempo restante"
+    "timeLeft": "Tempo restante",
+    "questionOf": "Pergunta {current} de {total}",
+    "answered": "{count}/{total} respondidas",
+    "question": "Pergunta {number}"
   },
   "noDataScreen": {
     "search": "Não há dados para mostrar",
@@ -176,18 +213,19 @@
     "unauthenticated": "Por favor, inicie sessão novamente.",
     "notFound": "Não encontrado.",
     "invalidImage": "Apenas são permitidas imagens JPEG, PNG ou WebP.",
-    "imageTooLarge": "A imagem deve ter menos de 2 MB."
+    "imageTooLarge": "A imagem deve ter menos de 2 MB.",
+    "profileMissingTitle": "Perfil não encontrado"
   },
   "signup": {
-    "title": "Registar",
+    "title": "Criar conta",
     "subtitle": "Crie a sua conta de estudante",
     "name": "Nome completo",
     "phone": "Telefone",
     "course": "Curso",
     "password": "Palavra-passe",
     "confirmPassword": "Confirmar palavra-passe",
-    "btnSignUp": "Registar",
-    "or": "já tem uma conta",
+    "btnSignUp": "Criar conta",
+    "or": "ou",
     "btnLogin": "Entrar",
     "selectCourse": "Por favor, selecione o seu curso.",
     "notMatch": "A palavra-passe e a confirmação não coincidem",
@@ -200,7 +238,8 @@
     "save": "Guardar",
     "saved": "Perfil atualizado",
     "photoUpdated": "Fotografia atualizada",
-    "invalidName": "O nome deve ter entre 1 e 64 caracteres."
+    "invalidName": "O nome deve ter entre 1 e 64 caracteres.",
+    "photoHint": "Toque na fotografia para a alterar"
   },
   "admin": {
     "title": "Administração",
@@ -213,7 +252,8 @@
       "students": "Alunos",
       "lessons": "Aulas",
       "exams": "Testes",
-      "notifications": "Notificações"
+      "notifications": "Notificações",
+      "more": "Mais"
     },
     "roles": {
       "student": "Aluno",
@@ -265,7 +305,10 @@
       "openExams": "Testes publicados / abertos",
       "averageFinal": "Média da nota final",
       "latestResults": "Últimos resultados",
-      "noResults": "Ainda não há testes submetidos."
+      "noResults": "Ainda não há testes submetidos.",
+      "openCourse": "Abrir",
+      "overallInfo": "Média da nota final das suas turmas.",
+      "overview": "{courses} turmas • {students} alunos • {exams} testes abertos"
     },
     "courses": {
       "course": "Turma",
@@ -320,7 +363,9 @@
       "testesAverage": "Média dos testes",
       "attendances": "Presenças",
       "dailypointsAverage": "Média dos pontos diários",
-      "dailypointsBonus": "Bónus dos pontos diários"
+      "dailypointsBonus": "Bónus dos pontos diários",
+      "bonusCaption": "Inclui +{bonus} dos pontos diários",
+      "finalAverageShort": "Média"
     },
     "lessons": {
       "create": "Nova aula",
@@ -329,7 +374,10 @@
       "deleteConfirm": "Eliminar a aula \"{name}\" com as presenças e os pontos diários? Os testes associados mantêm uma cópia do sumário.",
       "summary": "Sumário",
       "date": "Data",
-      "empty": "Esta turma ainda não tem aulas."
+      "empty": "Esta turma ainda não tem aulas.",
+      "studentsCount": "{n} alunos",
+      "saved": "Guardado",
+      "notSaved": "Por guardar"
     },
     "attendance": {
       "title": "Presenças",
@@ -374,7 +422,8 @@
         "pending": "Publicado: os alunos veem-no mas ainda não o podem iniciar. As perguntas podem ser editadas.",
         "ongoing": "Aberto: os alunos podem iniciá-lo e submetê-lo. As perguntas estão bloqueadas.",
         "finished": "Fechado: as correções estão visíveis para os alunos."
-      }
+      },
+      "exam": "Teste"
     },
     "questions": {
       "title": "Perguntas",
@@ -407,7 +456,8 @@
       "scoreValue": "Nota {score}",
       "noAnswers": "Não foram submetidas respostas.",
       "correctAnswer": "Resposta correta",
-      "chosen": "Escolhida"
+      "chosen": "Escolhida",
+      "submitted": "Submetidos"
     },
     "notifications": {
       "create": "Enviar notificação",
@@ -420,6 +470,24 @@
       "empty": "Não foram enviadas notificações a esta turma.",
       "delete": "Eliminar notificação",
       "deleteConfirm": "Eliminar esta notificação? O aluno deixará de a ver."
+    },
+    "navShort": {
+      "dashboard": "Início",
+      "courses": "Turmas",
+      "staff": "Equipa",
+      "students": "Alunos",
+      "lessons": "Aulas",
+      "exams": "Testes",
+      "notifications": "Avisos"
+    },
+    "sectionHint": {
+      "dashboard": "Visão geral das suas turmas",
+      "courses": "Turmas, salas e professores",
+      "staff": "Professores e administradores",
+      "students": "Alunos da turma selecionada",
+      "lessons": "Presenças e pontos diários por aula",
+      "exams": "Criar, abrir e fechar testes",
+      "notifications": "Mensagens enviadas aos alunos"
     }
   },
   "notifications": {
@@ -427,5 +495,22 @@
     "error": "Erro ao carregar as notificações",
     "empty": "Não tem notificações",
     "newTest": "Novo teste disponível"
+  },
+  "ui": {
+    "viewAll": "Ver tudo",
+    "retry": "Tentar novamente"
+  },
+  "nav": {
+    "home": "Início",
+    "attendances": "Presenças",
+    "testes": "Testes",
+    "dailypoints": "Pontos",
+    "profile": "Perfil"
+  },
+  "about": {
+    "version": "Versão",
+    "school": "A sua escola, sempre à mão.",
+    "call": "Ligar para o suporte",
+    "email": "Enviar um e-mail"
   }
 }

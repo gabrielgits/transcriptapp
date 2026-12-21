@@ -1,81 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:transcriptapp/src/shared/design/app_colors.dart';
 
+/// Five stars filled up to [rating] (0..5), with partial fill.
 class RatingBar extends StatelessWidget {
-  final double? rating;
+  const RatingBar({super.key, required this.rating, this.size = 18, this.color = AppColors.warning});
+
+  final double rating;
   final double size;
-  final int? ratingCount;
-  const RatingBar(
-      {super.key,
-      required this.rating,
-      required this.ratingCount,
-      this.size = 18});
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    List<Widget> starList = [];
-
-    int realNumber = rating!.floor();
-    int partNumber = ((rating! - realNumber) * 10).ceil();
-
-    for (int i = 0; i < 5; i++) {
-      if (i < realNumber) {
-        starList.add(Icon(Icons.star,
-            color: Theme.of(context).colorScheme.tertiary, size: size));
-      } else if (i == realNumber) {
-        starList.add(SizedBox(
-          height: size,
-          width: size,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Icon(Icons.star,
-                  color: Theme.of(context).colorScheme.tertiary, size: size),
-              ClipRect(
-                clipper: _Clipper(part: partNumber),
-                child: Icon(Icons.star, color: Colors.grey, size: size),
-              )
-            ],
-          ),
-        ));
-      } else {
-        starList.add(Icon(Icons.star, color: Colors.grey, size: size));
-      }
-    }
-    ratingCount != null
-        ? starList.add(Padding(
-            padding:
-                const EdgeInsets.only(left: 5),
-            child: Text(
-              '($ratingCount)',
-              textDirection: TextDirection.ltr,
-              style: TextStyle(
-                  fontSize: size * 0.8, color: Theme.of(context).disabledColor),
-            ),
-          ))
-        : const SizedBox();
-
+    final empty = color.withValues(alpha: 0.3);
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: starList,
+      children: [
+        for (var i = 0; i < 5; i++)
+          SizedBox.square(
+            dimension: size,
+            child: Stack(
+              children: [
+                Icon(Icons.star_rounded, color: empty, size: size),
+                ClipRect(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: (rating - i).clamp(0.0, 1.0),
+                    child: Icon(Icons.star_rounded, color: color, size: size),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
-}
-
-class _Clipper extends CustomClipper<Rect> {
-  final int part;
-
-  _Clipper({required this.part});
-
-  @override
-  Rect getClip(Size size) {
-    return Rect.fromLTRB(
-      (size.width / 10) * part,
-      0.0,
-      size.width,
-      size.height,
-    );
-  }
-
-  @override
-  bool shouldReclip(CustomClipper<Rect> oldClipper) => true;
 }

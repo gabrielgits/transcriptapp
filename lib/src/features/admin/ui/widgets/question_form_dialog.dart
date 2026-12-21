@@ -100,6 +100,7 @@ class _QuestionFormDialogState extends ConsumerState<_QuestionFormDialog> {
         width: 600,
         child: SingleChildScrollView(
           child: Column(
+            spacing: 12,
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:transcriptapp/src/features/auth/domain/models/course_model.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
 
 import '../../domain/models/course_notification_model.dart';
 import '../view_models/admin_accounts_view_model.dart';
@@ -56,11 +57,11 @@ class _NotificationsListState extends ConsumerState<_NotificationsList> {
       toolbar: [
         const CourseSelector(),
         AdminSearchField(onChanged: (q) => setState(() => _query = q)),
-        FilledButton.icon(
+        AdminAddButton(
           key: const ValueKey('notification-add'),
           onPressed: () => showNotificationFormDialog(context, courseId: courseId),
-          icon: const Icon(Icons.send),
-          label: Text(tr('admin.notifications.create')),
+          icon: Icons.send_rounded,
+          label: tr('admin.notifications.create'),
         ),
       ],
       body: AdminAsyncView<List<CourseNotificationModel>>(
@@ -77,26 +78,23 @@ class _NotificationsListState extends ConsumerState<_NotificationsList> {
               icon: Icons.notifications_none,
             );
           }
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          return AdminCardList(
             itemCount: visible.length,
             itemBuilder: (context, i) {
               final n = visible[i];
-              return Card(
-                child: ListTile(
-                  leading: Icon(n.isRead ? Icons.mark_email_read_outlined : Icons.mark_email_unread_outlined),
-                  title: Text(n.title),
-                  subtitle: Text(
-                    '${names[n.studentId] ?? n.studentId} · ${formatAdminDateTime(context, n.date)}\n${n.text}',
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  isThreeLine: true,
-                  trailing: IconButton(
-                    tooltip: tr('admin.common.delete'),
-                    onPressed: () => _delete(n),
-                    icon: const Icon(Icons.delete_outline),
-                  ),
+              return ListRowCard(
+                leading: ToneIcon(
+                  icon: n.isRead ? Icons.mark_email_read_rounded : Icons.mark_email_unread_rounded,
+                  tone: n.isRead ? AppTone.neutral : AppTone.yellow,
+                  size: 46,
+                ),
+                highlighted: !n.isRead,
+                title: n.title,
+                subtitle: '${names[n.studentId] ?? n.studentId} • ${formatAdminDateTime(context, n.date)}\n${n.text}',
+                trailing: IconButton(
+                  tooltip: tr('admin.common.delete'),
+                  onPressed: () => _delete(n),
+                  icon: Icon(Icons.delete_outline_rounded, color: context.palette.muted),
                 ),
               );
             },

@@ -1,29 +1,49 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:transcriptapp/src/shared/widgets/ui/ui.dart';
+import 'package:transcriptapp/src/utils/helpers.dart';
 
 import '../../domain/models/notification_model.dart';
+import 'notification_card.dart';
 
+/// Full notification, shown in a bottom sheet.
 class NotificationDetails extends StatelessWidget {
-  final NotificationModel notification;
+  const NotificationDetails({super.key, required this.notification, required this.title});
 
-  const NotificationDetails({super.key, required this.notification});
+  final NotificationModel notification;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(notification.text),
-          Align(
-            alignment: Alignment.bottomRight,
-            child: Text(
-              tr('status.${notification.state}'),
-              style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 12),
+    final (icon, tone) = NotificationCard.styleFor(notification.type);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.xxl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                ToneIcon(icon: icon, tone: tone, size: 48),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: context.text.titleMedium),
+                      Text(
+                        dateHelper(date: notification.date.toIso8601String(), format: 'd MMM yyyy • HH:mm'),
+                        style: context.text.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.lg),
+            Flexible(child: SingleChildScrollView(child: Text(notification.text, style: context.text.bodyLarge))),
+          ],
+        ),
       ),
     );
   }
